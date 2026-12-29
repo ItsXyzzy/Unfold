@@ -115,6 +115,16 @@ PanelWindow {
         }
     }
 
+    // Goes dark along with everything else when the overview's out
+    Rectangle {
+        y: Prefs.low ? root.height - height : 0
+        width: root.width
+        height: Theme.tile + Theme.gap * (Prefs.strip ? 2 : 1)
+        visible: !Prefs.tucks && Overview.amount > 0 && Overview.screen === root.screen?.name
+        color: Theme.ink
+        opacity: 0.62 * Overview.amount
+    }
+
     // One long bar, for if you don't like gaps
     Rectangle {
         property real shown: Prefs.strip && !hover.tucked && !Locker.away ? 1 : 0

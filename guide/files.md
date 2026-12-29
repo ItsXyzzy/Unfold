@@ -52,6 +52,14 @@ A tile is a `Section`, and everything that opens from it is a `Block`, hinged on
 | `Wallpapers.qml`<br>`Sun.qml`<br>`Wallpaper.qml`<br>`Film.qml`<br>`Backdrop.qml` | Which wallpaper is up, what part of the day it is, drawing it, playing it if it's a video, and the window it's in |
 | `Capture.qml`<br>`CaptureView.qml`<br>`CaptureWindow.qml`<br>`RecordTile.qml` | Takes screenshots and recordings, what you choose with, the window it's in, and the red tile |
 
+## The overview
+
+| Files | What they do |
+|---|---|
+| `Overview.qml`<br>`OverviewWindow.qml` | Whether it's up, and the window it's in |
+| `OverviewView.qml` | Where everything goes, the animation, and the keys |
+| `OverviewCard.qml`<br>`OverviewShot.qml` | One workspace, and one window you can drag |
+
 ## Other tiles
 
 | Files | What they do |

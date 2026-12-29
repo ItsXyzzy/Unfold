@@ -40,6 +40,12 @@ In an older one:
 bindr = SUPER, SUPER_L, exec, qs -p ~/Github/unfold ipc call launcher toggle
 ```
 
+For the [overview](using.md#overview) on Super and Tab:
+
+```lua
+hl.bind("SUPER + Tab", hl.dsp.exec_cmd("qs -p ~/Github/unfold ipc call overview toggle"))
+```
+
 Anything else can have a key too. Each of these goes after `qs -p ~/Github/unfold ipc call`:
 
 | Command | What it does |
@@ -53,6 +59,7 @@ Anything else can have a key too. Each of these goes after `qs -p ~/Github/unfol
 | `clock timer 10` | Start a 10 minute timer |
 | `clock focus` | Start focusing, or pause it |
 | `clock pause` | Pause or carry on with whatever the clock's showing |
+| `overview toggle` | See every workspace at once |
 | `notes open` | Open your notes, ready to type |
 | `notes add "buy milk"` | Keep a note |
 | `capture picture` | Take a screenshot |
@@ -101,12 +108,12 @@ hl.layer_rule({
 })
 ```
 
-The screen freezes while you choose what to capture. This stops Hyprland animating that:
+Taking a screenshot and the overview both start from exactly what's on your screen. This stops Hyprland animating them as well:
 
 ```lua
 hl.layer_rule({
     name = "unfold-capture",
-    match = { namespace = "^unfold-capture$" },
+    match = { namespace = "^unfold-(capture|overview)$" },
     no_anim = true,
 })
 ```

@@ -42,6 +42,7 @@ There's also:
 
 - **Launcher** for apps, sums, shell commands and clipboard history
 - **Notes** you can type straight into, kept as Markdown files
+- **An overview** of every workspace, with live windows you can drag around
 - **Weather**, performance, volume, brightness, Wi-Fi, Bluetooth and battery
 - **Notifications**, tray apps and a password prompt
 - **Screenshots** and screen recording
@@ -59,6 +60,7 @@ Type these in the launcher. The first letter or two is enough:
 | Type | To |
 |---|---|
 | `!settings` | Change how the bar looks and behaves |
+| `!overview` | See every workspace at once |
 | `!wallpaper` | Change the wallpaper and the colours |
 | `!timer 10` | Start a timer. `90s` and `1h30` work too |
 | `!note buy milk` | Keep a note |

@@ -15,6 +15,7 @@ ShellRoot {
     Lock {}
     Permission {}
     CaptureWindow {}
+    OverviewWindow {}
 
     // Left alone if there are no pictures, so another shell's wallpaper can show
     Variants {

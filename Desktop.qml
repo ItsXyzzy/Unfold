@@ -32,6 +32,35 @@ Singleton {
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ window = "${address}" })` : `focuswindow ${address}`);
     }
 
+    // Moves a window to a workspace, by its name, and leaves you where you are
+    function send(window: var, name: string): void {
+        const address = `address:0x${window.address}`;
+        Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.window.move({ window = "${address}", workspace = ${JSON.stringify(name)}, follow = false })` : `movetoworkspacesilent ${name},${address}`);
+    }
+    function close(window: var): void {
+        const address = `address:0x${window.address}`;
+        Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.window.close({ window = "${address}" })` : `closewindow ${address}`);
+    }
+
+    // What goes on a special workspace instead of a letter, going by its name
+    function markOf(name: string): string {
+        return ({
+                discord: "chat", chat: "chat", messages: "chat",
+                music: "music", spotify: "music",
+                mail: "mail", email: "mail",
+                browser: "world", web: "world",
+                notes: "pencil",
+                code: "code",
+                terminal: "terminal",
+                files: "folder",
+                steam: "gamepad", games: "gamepad"
+            })[name.replace(/^special:/, "").toLowerCase()] ?? "";
+    }
+    // The same in kanji: talk, sound, letter, net, note, make, end, book, play. Anything else is just "special".
+    function signOf(name: string): string {
+        return ({ chat: "話", music: "音", mail: "信", world: "網", pencil: "記", code: "作", terminal: "端", folder: "書", gamepad: "遊" })[markOf(name)] ?? "特";
+    }
+
     // An app's window, going by any names it has. One in a special workspace wins.
     function windowOf(names: var): var {
         const tidy = name => String(name ?? "").toLowerCase().replace(/\.desktop$/, "");
