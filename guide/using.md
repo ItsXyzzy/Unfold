@@ -85,6 +85,7 @@ About the files:
 - Click: go there. Scroll: next or previous
 - Hover: a map of its windows. Click one to jump to it
 - Red means something there wants attention
+- Special workspaces show up after the numbers once there's a window in one. Click to open or close it
 
 ## Weather
 

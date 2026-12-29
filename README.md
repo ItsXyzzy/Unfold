@@ -73,11 +73,13 @@ Type these in the launcher. The first letter or two is enough:
 - **[Matching looks](guide/looks.md)**: window borders, kitty, fish, fastfetch, Discord and Thunar
 - **[How it's built](guide/files.md)**: what each file does
 
-unfold is new, and it's only been used on one laptop so far. If something's off on yours, [open an issue](https://github.com/ItsXyzzy/Unfold/issues).
+unfold is new, and it's only been used on a couple of machines so far, on CachyOS and NixOS. If something's off on yours, [open an issue](https://github.com/ItsXyzzy/Unfold/issues).
 
 ## Thanks to
 
 [Quickshell](https://quickshell.org), [Open-Meteo](https://open-meteo.com) for the forecast, [lrclib](https://lrclib.net) for lyrics, [Simple Icons](https://simpleicons.org) for most of the [app logos](logos/README.md), [Nager.Date](https://date.nager.at) for holidays, and [system24](https://github.com/refact0r/system24) and [midnight](https://github.com/refact0r/midnight-discord), which the Discord theme is built on.
+
+[GildedSeraphim](https://github.com/GildedSeraphim) added support for special workspaces, and tested it all on NixOS.
 
 ## Licence
 
