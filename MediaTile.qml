@@ -27,7 +27,19 @@ Section {
     property int deepest: depth
     onDepthChanged: deepest = open ? Math.max(deepest, depth) : depth
 
+    // Goes to the app that's playing. If it's in a special workspace, that opens.
+    readonly property var home: Media.player ? Desktop.windowOf([Media.player.desktopEntry, Media.player.identity]) : null
+    readonly property bool visitable: home !== null || (Media.player?.canRaise ?? false)
+    function visit(): void {
+        // The app knows best which of its windows is playing, unless it's tucked away
+        if (home && (Desktop.tucked(home) || !Media.player.canRaise))
+            Desktop.jumpTo(home);
+        else if (Media.player?.canRaise)
+            Media.player.raise();
+    }
+
     onClicked: Media.player?.togglePlaying()
+    onMiddleClicked: visit()
     onOpenChanged: {
         Media.opened += open ? 1 : -1;
         Effects.listening = open;
@@ -188,9 +200,9 @@ Section {
         }
         MouseArea {
             anchors.fill: parent
-            enabled: Media.player?.canRaise ?? false
+            enabled: root.visitable
             cursorShape: Qt.PointingHandCursor
-            onClicked: Media.player.raise()
+            onClicked: root.visit()
         }
     }
 
@@ -278,6 +290,12 @@ Section {
             text: root.artist || Media.player?.identity || ""
             font.pixelSize: 16
             elide: Text.ElideRight
+        }
+        MouseArea {
+            anchors.fill: parent
+            enabled: root.visitable
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.visit()
         }
     }
 

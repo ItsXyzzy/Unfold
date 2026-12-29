@@ -48,8 +48,13 @@ Block {
 
     function press(): void {
         const main = [...(notice?.actions ?? [])].find(a => a.identifier === "default");
+        const app = Notices.sender(notice);
+        const home = Desktop.windowOf([notice?.desktopEntry, notice?.appName, app?.id, app?.startupClass]);
         if (main)
             main.invoke();
+        // It can't show itself from inside a special workspace, so open that too
+        if (Desktop.tucked(home))
+            Desktop.jumpTo(home);
         dismiss(0);
     }
 

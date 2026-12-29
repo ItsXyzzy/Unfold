@@ -32,6 +32,18 @@ Singleton {
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.focus({ window = "${address}" })` : `focuswindow ${address}`);
     }
 
+    // An app's window, going by any names it has. One in a special workspace wins.
+    function windowOf(names: var): var {
+        const tidy = name => String(name ?? "").toLowerCase().replace(/\.desktop$/, "");
+        const wanted = names.map(tidy).filter(name => name !== "");
+        const found = Hyprland.toplevels.values.filter(t => wanted.includes(tidy(t.wayland?.appId || t.lastIpcObject?.class)));
+        return found.find(t => tucked(t)) ?? found[0] ?? null;
+    }
+    // Whether it's in a special workspace. Focusing it there opens that up.
+    function tucked(window: var): bool {
+        return (window?.workspace?.name ?? window?.lastIpcObject?.workspace?.name ?? "").startsWith("special");
+    }
+
     // Window sizes only update when asked for
     function refresh(): void {
         Hyprland.refreshToplevels();
