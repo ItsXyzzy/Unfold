@@ -15,8 +15,13 @@ Item {
     // ---- What's here. Workspaces go by name: "1", or "special:music".
 
     readonly property var monitor: Hyprland.monitors?.values.find(one => one.name === Overview.screen) ?? Hyprland.focusedMonitor
-    // The one you came from
+    // The one you came from. If a special one's open that's it, and `under` is what's behind it.
     property string home: ""
+    readonly property string raised: monitor?.lastIpcObject?.specialWorkspace?.name ?? ""
+    readonly property string under: {
+        const now = monitor?.activeWorkspace?.name ?? String(monitor?.activeWorkspace?.id ?? 1);
+        return now.startsWith("special") ? "1" : now;
+    }
     // The one that fills the screen when this goes away
     property string hero: ""
     property var places: []
@@ -31,11 +36,11 @@ Item {
         const busy = names.map(Number).filter(id => id > 0 && id <= 10);
         // With something in all of them, there's a spare one at the end. Nothing's added or taken away
         // once it's up unless it has to be, or it'd all move while you're aiming at it.
-        let count = Math.max(Desktop.count, Number(home) || 0, ...busy, ...places.map(Number).filter(id => id > 0));
+        let count = Math.max(Desktop.count, Number(under) || 0, ...busy, ...places.map(Number).filter(id => id > 0));
         if (!started && count < 10 && Array.from({ length: count }, (_, i) => i + 1).every(id => busy.includes(id)))
             count++;
         const plain = Array.from({ length: count }, (_, i) => String(i + 1));
-        const specials = [...new Set([...places, ...names].filter(name => name.startsWith("special")))].sort();
+        const specials = [...new Set([...places, ...names].filter(name => name.startsWith("special") && name !== home))].sort();
         const next = [home, ...plain.filter(name => name !== home), ...specials];
         if (next.join() !== places.join())
             places = next;
@@ -46,6 +51,8 @@ Item {
     Connections {
         target: Hyprland
         function onRawEvent(event: var): void {
+            if (event.name === "activespecial")
+                Hyprland.refreshMonitors();
             if (/^(openwindow|closewindow|movewindow|changefloatingmode|fullscreen)/.test(event.name)) {
                 soon.restart();
                 later.restart();
@@ -54,7 +61,7 @@ Item {
         // Changed from somewhere else, like the bar or a key
         function onFocusedWorkspaceChanged(): void {
             const now = Hyprland.focusedWorkspace?.name ?? "";
-            if (root.steady && now !== root.home && !now.startsWith("special"))
+            if (root.steady && now !== root.under && !now.startsWith("special"))
                 root.leave(now, false);
         }
     }
@@ -178,11 +185,13 @@ Item {
     Binding { target: Overview; property: "amount"; value: root.out }
 
     Component.onCompleted: {
-        const now = monitor?.activeWorkspace?.name ?? String(monitor?.activeWorkspace?.id ?? 1);
-        home = now.startsWith("special") ? String(Hyprland.focusedWorkspace?.id ?? 1) : now;
+        settle();
+        ready.restart();
+    }
+    function settle(): void {
+        home = raised || under;
         hero = home;
         gather();
-        ready.restart();
     }
     // Waits for pictures of the windows, so nothing flickers. Not for long, though.
     property int waited: 0
@@ -192,6 +201,8 @@ Item {
         repeat: true
         onTriggered: {
             root.waited += interval;
+            // Hyprland might only have said just now
+            root.settle();
             let all = true;
             for (let i = 0; i < shots.count; i++) {
                 const shot = shots.itemAt(i);
@@ -201,7 +212,6 @@ Item {
             if (root.waited < 48 || root.rects.length === 0 || !all && root.waited < 320)
                 return;
             stop();
-            root.gather();
             root.started = true;
             arriving.start();
         }
@@ -229,6 +239,9 @@ Item {
         }
         parting = true;
         carried = null;
+        // A special one closes by itself once it's empty
+        if (to === home && home.startsWith("special") && raised === "")
+            to = under;
         hero = places.includes(to) ? to : "";
         putting.linger = to !== home ? 140 : 0;
         putting.start();
@@ -237,11 +250,14 @@ Item {
         if (parting)
             return;
         const inside = windows.filter(one => nameOf(one) === name);
+        // Special ones stay open over whatever you go to, so put it away
+        if (raised !== "" && raised !== name && !name.startsWith("special"))
+            Desktop.toggleSpecial(raised);
         if (window)
             Desktop.jumpTo(window);
         else if (name.startsWith("special") && inside.length > 0)
             Desktop.jumpTo(inside[0]);
-        else if (name !== home && !name.startsWith("special"))
+        else if (name !== under && !name.startsWith("special"))
             Desktop.show(Number(name));
         leave(name.startsWith("special") && inside.length === 0 ? home : name, true);
     }

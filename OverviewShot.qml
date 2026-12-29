@@ -14,7 +14,6 @@ Item {
     readonly property bool main: view.home === place
     readonly property bool hero: view.hero === place
     readonly property string app: Desktop.appName(window)
-    readonly property bool ready: picture.hasContent
 
     // Where it goes, cut off where its workspace ends
     readonly property var whole: {
@@ -103,50 +102,95 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            visible: !picture.hasContent
             color: "#241A38"
-            Label {
-                anchors.centerIn: parent
-                visible: parent.width > 80
-                text: root.app
-                color: Theme.white
-                font.pixelSize: 16
-            }
         }
-        Item {
-            readonly property real scale0: root.whole && root.spot && root.spot.w > 0 ? root.width / root.spot.w : 1
-            x: root.whole ? (root.whole.x - root.spot.x) * scale0 : 0
-            y: root.whole ? (root.whole.y - root.spot.y) * scale0 : 0
-            width: root.whole ? root.whole.w * scale0 : 0
-            height: root.whole && root.spot.h > 0 ? root.whole.h * root.height / root.spot.h : 0
-
-            // Shrinking it this much in one go leaves small text jagged, so it's done in two
-            layer.enabled: !root.hero && !root.carried
-            layer.smooth: true
-            layer.textureSize: Qt.size(Math.max(1, Math.round((root.whole?.w ?? 1) * 2)), Math.max(1, Math.round((root.whole?.h ?? 1) * 2)))
-
-            ScreencopyView {
-                id: picture
-                anchors.fill: parent
-                captureSource: root.window?.wayland ?? null
-                // The rest can't change while they're hidden, so one picture will do
-                live: root.main && root.view.steady
-            }
+        // What's behind it, for windows you can see through. Loaded tiny, which blurs it.
+        Image {
+            readonly property var area: root.whole?.area ?? null
+            readonly property real wide: root.spot && root.spot.w > 0 ? root.width / root.spot.w : 1
+            readonly property real high: root.spot && root.spot.h > 0 ? root.height / root.spot.h : 1
+            readonly property real shrunk: area ? area.h / root.view.height : 1
+            visible: root.ready
+            x: area ? (area.x - root.spot.x) * wide : 0
+            y: area ? (area.y - root.spot.y - root.view.above * shrunk) * high : 0
+            width: area ? area.w * wide : 0
+            height: root.view.tall * shrunk * high
+            source: Wallpapers.look(Wallpapers.picture)
+            sourceSize: Qt.size(96, Math.round(96 * root.view.tall / root.view.width))
+            fillMode: Image.PreserveAspectCrop
+        }
+        ScreencopyView {
+            id: picture
+            // As big as the real thing. What you see is the smaller copy below.
+            width: root.real.width
+            height: root.real.height
+            // The rest can't change while they're hidden, so one picture will do
+            live: root.main && root.view.steady
+        }
+        // Drawn in two goes, or small text comes out jagged. It also keeps the last picture up if it stops
+        // sending them, and stops see-through windows cutting a hole in this one.
+        ShaderEffectSource {
+            readonly property real wide: root.spot && root.spot.w > 0 ? root.width / root.spot.w : 1
+            readonly property real high: root.spot && root.spot.h > 0 ? root.height / root.spot.h : 1
+            x: root.whole ? (root.whole.x - root.spot.x) * wide : 0
+            y: root.whole ? (root.whole.y - root.spot.y) * high : 0
+            width: root.whole ? root.whole.w * wide : 0
+            height: root.whole ? root.whole.h * high : 0
+            visible: root.ready
+            sourceItem: picture
+            hideSource: true
+            live: picture.hasContent
+            smooth: true
+            textureSize: root.hero ? root.real : Qt.size(Math.max(1, Math.min(root.real.width, Math.round((root.whole?.w ?? 1) * 2))), Math.max(1, Math.min(root.real.height, Math.round((root.whole?.h ?? 1) * 2))))
+        }
+        Label {
+            anchors.centerIn: parent
+            visible: !root.ready && parent.width > 80
+            text: root.app
+            color: Theme.white
+            font.pixelSize: 16
         }
     }
-    // Another picture once it's settled into a new shape
-    readonly property string shape: `${place} ${info?.size ?? ""}`
-    onShapeChanged: if (view.started) again.restart()
+
+    // Quickshell gives up on a window for good if it changes size halfway through a picture,
+    // so start again whenever it does, or when there's a new shape to show
+    property bool ready: false
+    readonly property size real: Qt.size(Math.max(1, info?.size?.[0] ?? 1), Math.max(1, info?.size?.[1] ?? 1))
+    function shoot(): void {
+        picture.captureSource = null;
+        picture.captureSource = window?.wayland ?? null;
+    }
+    Component.onCompleted: shoot()
+    Connections {
+        target: picture
+        function onHasContentChanged(): void {
+            if (picture.hasContent)
+                root.ready = true;
+        }
+    }
+    Timer {
+        interval: 120
+        repeat: true
+        running: !picture.hasContent && root.view.started && !root.view.parting
+        onTriggered: root.shoot()
+    }
+    // Once when it's probably done, and again in case it was slow about it
+    readonly property string shape: `${place} ${real.width} ${real.height}`
+    onShapeChanged: {
+        if (view.started) {
+            again.interval = 140;
+            again.restart();
+        }
+    }
     Timer {
         id: again
-        property int times: 0
-        interval: 180
-        onRunningChanged: if (running) times = times || 3
+        interval: 140
         onTriggered: {
-            if (picture.hasContent)
-                picture.captureFrame();
-            if (--times > 0)
+            root.shoot();
+            if (interval < 500) {
+                interval = 600;
                 restart();
+            }
         }
     }
 

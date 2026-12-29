@@ -69,7 +69,7 @@ Item {
         visible: root.mark !== ""
         name: root.mark || "chat"
         color: Theme.ink
-        size: 24
+        size: root.main ? 34 : 24
     }
 
     Rectangle {

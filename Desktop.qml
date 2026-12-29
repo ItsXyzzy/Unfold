@@ -37,6 +37,10 @@ Singleton {
         const address = `address:0x${window.address}`;
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.window.move({ window = "${address}", workspace = ${JSON.stringify(name)}, follow = false })` : `movetoworkspacesilent ${name},${address}`);
     }
+    function toggleSpecial(name: string): void {
+        const short = name.replace(/^special:?/, "");
+        Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.workspace.toggle_special(${short === "" ? "" : JSON.stringify(short)})` : `togglespecialworkspace ${short}`);
+    }
     function close(window: var): void {
         const address = `address:0x${window.address}`;
         Hyprland.dispatch(Hyprland.usingLua ? `hl.dsp.window.close({ window = "${address}" })` : `closewindow ${address}`);
