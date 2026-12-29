@@ -126,7 +126,7 @@ Section {
     spanWidth: empty ? 136 : mapWidth
     spanHeight: Theme.tile + Theme.gap + (empty ? 88 : mapHeight)
 
-    onClicked: special ? chosen() : Desktop.jumpTo(win.modelData)
+    onClicked: special ? chosen() : Desktop.show(number)
     onOpenChanged: if (open) { Hyprland.refreshToplevels(); Desktop.refresh() }
 
     // Keep the map right if windows move while you're looking at it
@@ -333,7 +333,7 @@ Section {
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: Desktop.jumpTo(win.modelData)
+            onClicked: Desktop.show(root.number)
         }
     }
 }
