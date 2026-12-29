@@ -58,7 +58,7 @@ Singleton {
     property string week: "monday"
     // metric or us
     property string units: "metric"
-    // Tiles you don't want: weather, vitals, media, bluetooth, battery
+    // Tiles you don't want: weather, vitals, media, notes, bluetooth, battery
     property var hidden: usual.hidden
 
     readonly property bool strip: behind === "strip"
@@ -96,7 +96,7 @@ Singleton {
         { page: "Bar", key: "where", name: "Where", options: [["top", "Top"], ["bottom", "Bottom"]] },
         { page: "Bar", key: "middle", name: "In the middle", options: [["clock", "Clock"], ["workspaces", "Workspaces"]] },
         { page: "Bar", key: "bar", name: "The bar", options: [["stays", "Stays put"], ["tucks", "Tucks away"]] },
-        { page: "Bar", key: "hidden", name: "Show", options: [["weather", "", "cloud"], ["vitals", "", "chip"], ["media", "", "music"], ["bluetooth", "", "bluetooth"], ["battery", "", "battery"]] },
+        { page: "Bar", key: "hidden", name: "Show", options: [["weather", "", "cloud"], ["vitals", "", "chip"], ["media", "", "music"], ["notes", "", "pencil"], ["bluetooth", "", "bluetooth"], ["battery", "", "battery"]] },
         { page: "Time", key: "hours", name: "Clock", options: [["24", "18:42"], ["12", "6:42 pm"]] },
         { page: "Time", key: "clock", name: "Clock shows", options: [["minutes", "Minutes"], ["seconds", "Seconds"]] },
         { page: "Time", key: "week", name: "Week starts", options: [["monday", "Monday"], ["sunday", "Sunday"]] },

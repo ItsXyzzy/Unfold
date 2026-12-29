@@ -81,6 +81,8 @@ Item {
             box: { fill: "M2 3h16v4H2zM8 10h4v2H8z", line: "M4 7v10h12V7" },
             printer: { fill: "M5 2h10v4H5zM2 7h16v7H2z", line: "M6 14v4h8v-4" },
             book: { fill: "M3 2h4v16H3z", line: "M3 3h13v14H3z" },
+            done: { fill: "M2 10l2.500-2.500 3.500 3.500 7.500-7.500 2.500 2.500-10 10z", line: "" },
+            ticks: { fill: "M2 3h5v5H2zM10 4.500h8v2h-8zM10 13.500h8v2h-8z", line: "M3 13h3v3H3z" },
             pencil: { fill: "M13 2l5 5L7 18H2v-5z", line: "" },
             pulse: { fill: "", line: "M1 10h4l3-7 4 14 3-7h4" },
             columns: { fill: "M3 3h6v14H3z", line: "M3 3h14v14H3z" },

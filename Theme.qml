@@ -86,6 +86,9 @@ Singleton {
     // Where the weather is for, like "Dublin". Empty guesses from your internet address.
     readonly property string place: ""
 
+    // Where your notes are kept. Empty is Documents/Notes.
+    readonly property string notes: ""
+
     // Use this lock screen for the Lock and Sleep buttons. False asks your other shell instead.
     // Practise first: see the README.
     readonly property bool lock: true

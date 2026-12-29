@@ -41,6 +41,7 @@ Like it? Two things to do next:
 There's also:
 
 - **Launcher** for apps, sums, shell commands and clipboard history
+- **Notes** you can type straight into, kept as Markdown files
 - **Weather**, performance, volume, brightness, Wi-Fi, Bluetooth and battery
 - **Notifications**, tray apps and a password prompt
 - **Screenshots** and screen recording
@@ -60,6 +61,7 @@ Type these in the launcher. The first letter or two is enough:
 | `!settings` | Change how the bar looks and behaves |
 | `!wallpaper` | Change the wallpaper and the colours |
 | `!timer 10` | Start a timer. `90s` and `1h30` work too |
+| `!note buy milk` | Keep a note |
 | `!clipboard` | Everything you've copied |
 | `!screenshot` `!record` | Capture the screen |
 | `12*4` | Do a sum |

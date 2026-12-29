@@ -53,6 +53,8 @@ Anything else can have a key too. Each of these goes after `qs -p ~/Github/unfol
 | `clock timer 10` | Start a 10 minute timer |
 | `clock focus` | Start focusing, or pause it |
 | `clock pause` | Pause or carry on with whatever the clock's showing |
+| `notes open` | Open your notes, ready to type |
+| `notes add "buy milk"` | Keep a note |
 | `capture picture` | Take a screenshot |
 | `capture video` | Record the screen. Again to stop |
 | `wallpaper next` | Change the wallpaper. Also takes `previous` |
@@ -118,6 +120,7 @@ Most things are in `!settings`. These few are in `Theme.qml`:
 | `me` | Your name on the lock screen. It's your login name unless you put another here, or start unfold with `UNFOLD_NAME=Sam` in front |
 | `place` | A town for the weather, like `"Dublin"`. Empty guesses from your internet address |
 | `wallpapers` | The folder your wallpapers are in |
+| `notes` | The folder your notes are in, like `"/home/sam/Notes"`. Empty is `Documents/Notes` |
 | `ticker` | `false` stops tiles changing by themselves |
 | `lyrics` | `false` stops looking lyrics up |
 | `lock` | `false` leaves locking to another shell |
