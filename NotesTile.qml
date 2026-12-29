@@ -570,30 +570,56 @@ Section {
                 font.pixelSize: 38
                 weight: 700
             }
-            TextInput {
+            TextMetrics {
+                id: measure
+                text: heading.text
+                font.family: Theme.font
+                font.pixelSize: 38
+                font.weight: 700
+            }
+            // Long ones get smaller and wrap
+            TextEdit {
                 id: heading
+                readonly property bool long: measure.advanceWidth > width - 8
                 x: 24
-                y: 16
+                y: long ? 20 : 16
                 width: parent.width - 48
-                height: 48
-                verticalAlignment: TextInput.AlignVCenter
+                height: long ? Math.min(contentHeight, 144) : 48
+                verticalAlignment: long ? TextEdit.AlignTop : TextEdit.AlignVCenter
+                textFormat: TextEdit.PlainText
+                wrapMode: TextEdit.Wrap
                 color: Theme.ink
                 selectionColor: Theme.ink
                 selectedTextColor: root.paper
                 font.family: Theme.font
-                font.pixelSize: 38
+                font.pixelSize: long ? 28 : 38
                 font.weight: 700
                 clip: true
-                onTextEdited: root.touch()
-                onAccepted: body.forceActiveFocus()
-                Keys.onDownPressed: body.forceActiveFocus()
+                onTextChanged: {
+                    // A title's one line in the file, so pasted ones are joined up
+                    if (/[\r\n]/.test(text)) {
+                        text = text.replace(/\s*[\r\n]+\s*/g, " ");
+                        cursorPosition = length;
+                    }
+                    if (activeFocus)
+                        root.touch();
+                }
+                Keys.onReturnPressed: body.forceActiveFocus()
+                Keys.onEnterPressed: body.forceActiveFocus()
+                Keys.onDownPressed: event => {
+                    // Down through the title first, then into the note
+                    if (cursorRectangle.y + cursorRectangle.height * 1.5 < contentHeight)
+                        event.accepted = false;
+                    else
+                        body.forceActiveFocus();
+                }
                 Keys.onEscapePressed: root.finish()
             }
 
             Flickable {
                 id: view
                 x: 24
-                y: 76
+                y: heading.y + heading.height + 12
                 width: parent.width - 48
                 height: parent.height - y - 20
                 contentWidth: width
