@@ -10,6 +10,7 @@ unfold can share its colours with the rest of your desktop, and updates them whe
 - [fastfetch](#fastfetch)
 - [Discord](#discord)
 - [Thunar](#thunar)
+- [Zen](#zen)
 
 ## Window borders
 
@@ -90,4 +91,14 @@ If Hyprland makes your windows see-through, leave Thunar out, because it already
 
 ```lua
 hl.window_rule({ match = { class = "^([Tt]hunar)$" }, opacity = "1.0 override" })
+```
+
+## Zen
+
+Square tabs, with a colour for each space. It's a theme for [Sine](https://github.com/CosmoCreeper/Sine), and it has [its own page](https://github.com/ItsXyzzy/Unfold-Zen). Install it from there, and unfold gives it your colours by itself.
+
+If Hyprland makes your windows see-through, leave Zen out, or pages will be too. In a Lua config:
+
+```lua
+hl.window_rule({ match = { class = "^zen$" }, opacity = "1.0 override" })
 ```

@@ -6,7 +6,7 @@ import QtQuick
 
 // Gives Hyprland the colours for window borders, so they match the workspaces in the bar,
 // kitty the ones for its tabs and cursor, Discord a whole theme if it has Vencord, and Thunar
-// its own if you've asked for it.
+// and Zen theirs if you've asked for it.
 // It writes them down and asks Hyprland to look again. config/unfold.lua over there does the rest,
 // which means the borders are right from login, and switching workspace never waits for this.
 Singleton {
@@ -76,6 +76,21 @@ Singleton {
     Process {
         id: dressing
     }
+    // Zen's colours, for the theme at github.com/ItsXyzzy/Unfold-Zen. Only goes in profiles that have it.
+    function browse(): void {
+        const c = Theme.picked;
+        const lines = ["pink", "orange", "yellow", "green", "blue", "violet"].map(name => `  --unfold-${name}: ${c[name]};`);
+        browsing.command = ["sh", "-c", `
+            for dir in "\${XDG_CONFIG_HOME:-$HOME/.config}"/zen/*/chrome "$HOME"/.zen/*/chrome; do
+                [ -d "$dir/sine-mods/unfold" ] || continue
+                printf '%s\\n' "$1" > "$dir/.unfold.part" || continue
+                if cmp -s "$dir/.unfold.part" "$dir/unfold-colours.css"; then rm "$dir/.unfold.part"; else mv "$dir/.unfold.part" "$dir/unfold-colours.css"; fi
+            done`, "sh", `/* Written by unfold. Changes here won't last. */\n:root {\n${lines.join("\n")}\n}`];
+        browsing.running = true;
+    }
+    Process {
+        id: browsing
+    }
     // Thunar's colours and folders. The folders are only made if extras/thunar/setup has been run.
     function paint(): void {
         const c = Theme.picked;
@@ -99,6 +114,7 @@ Singleton {
             }
             root.dress();
             root.paint();
+            root.browse();
         }
     }
     Process {
