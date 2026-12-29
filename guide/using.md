@@ -86,6 +86,7 @@ About the files:
 - Hover: a map of its windows. Click one to jump to it
 - Red means something there wants attention
 - Special workspaces show up after the numbers once there's a window in one. Click to open or close it
+- Name a special workspace `discord`, `music`, `mail`, `browser`, `notes`, `code`, `terminal`, `files` or `games` and it gets an icon, or a kanji if that's what your numbers are. Others get their first letter, or 特
 
 ## Weather
 

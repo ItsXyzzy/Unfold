@@ -14,6 +14,20 @@ Section {
     property string special: ""
     readonly property string title: special.replace(/^special:/, "")
     signal chosen()
+    // What goes on it instead of a letter, going by its name
+    readonly property string mark: ({
+            discord: "chat", chat: "chat", messages: "chat",
+            music: "music", spotify: "music",
+            mail: "mail", email: "mail",
+            browser: "world", web: "world",
+            notes: "pencil",
+            code: "code",
+            terminal: "terminal",
+            files: "folder",
+            steam: "gamepad", games: "gamepad"
+        })[title.toLowerCase()] ?? ""
+    // The same in kanji: talk, sound, letter, net, note, make, end, book, play. Anything else is just "special".
+    readonly property string sign: ({ chat: "話", music: "音", mail: "信", world: "網", pencil: "記", code: "作", terminal: "端", folder: "書", gamepad: "遊" })[mark] ?? "特"
 
     readonly property var windows: special
       ? Hyprland.toplevels.values.filter(t => (t.lastIpcObject?.workspace?.name ?? t.workspace?.name) === special)
@@ -154,8 +168,17 @@ Section {
         Label {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: root.empty ? 0 : -3
-            text: root.special ? root.title.charAt(0).toUpperCase() : Prefs.numbers === "kanji" ? "一二三四五六七八九十".charAt(root.number - 1) : root.number
+            visible: root.mark === "" || Prefs.numbers === "kanji"
+            text: root.special && Prefs.numbers === "kanji" ? root.sign : root.special ? root.title.charAt(0).toUpperCase() : Prefs.numbers === "kanji" ? "一二三四五六七八九十".charAt(root.number - 1) : root.number
             color: words.color
+        }
+        Icon {
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: root.empty ? 0 : -4
+            visible: root.mark !== "" && Prefs.numbers !== "kanji"
+            name: root.mark
+            color: words.color
+            size: 16
         }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -176,14 +199,22 @@ Section {
     face: [
         Rectangle {
             readonly property bool hollow: root.empty && !root.active && !root.urgent
-            visible: Prefs.dots
+            visible: Prefs.dots && (root.mark === "" || root.active || root.open)
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
-            height: root.open ? 24 : 14
+            height: root.open || root.active && root.mark !== "" ? 24 : 14
             color: hollow ? "transparent" : root.hue
             border.width: hollow ? Theme.stroke : 0
             border.color: Theme.idle
             Behavior on height { NumberAnimation { duration: 140 * Theme.pace; easing.type: Easing.OutQuad } }
+        },
+        // As dots, the icon is the dot
+        Icon {
+            anchors.centerIn: parent
+            visible: Prefs.dots && root.mark !== ""
+            name: root.mark
+            color: root.active || root.open ? Theme.ink : root.hue
+            size: 16
         },
         Rectangle {
             visible: !Prefs.dots
