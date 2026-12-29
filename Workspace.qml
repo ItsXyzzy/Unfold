@@ -10,10 +10,18 @@ Section {
 
     property bool active: false
 
-    readonly property var windows: Desktop.windows(number)
+    // Special Workspace 
+    property string special: ""
+    readonly property string title: special.replace(/^special:/, "")
+    signal chosen()
+
+    readonly property var windows: special
+      ? Hyprland.toplevels.values.filter(t => (t.lastIpcObject?.workspace?.name ?? t.workspace?.name) === special)
+      : Desktop.windows(number)
+    readonly property bool urgent: special ? windows.some(t => t.urgent) : Desktop.urgent(number)
+
     readonly property bool empty: windows.length === 0
-    readonly property bool urgent: Desktop.urgent(number)
-    readonly property color hue: urgent ? Theme.red : [Theme.pink, Theme.orange, Theme.yellow, Theme.green, Theme.blue][(number - 1) % 5]
+    readonly property color hue: urgent ? Theme.red : special ? Theme.violet :[Theme.pink, Theme.orange, Theme.yellow, Theme.green, Theme.blue][(number - 1) % 5]
 
     // The map: 280px wide, shaped like the screen
     readonly property int mapWidth: 280
@@ -118,8 +126,8 @@ Section {
     spanWidth: empty ? 136 : mapWidth
     spanHeight: Theme.tile + Theme.gap + (empty ? 88 : mapHeight)
 
-    onClicked: Desktop.show(number)
-    onOpenChanged: if (open) Desktop.refresh()
+    onClicked: special ? chosen() : Desktop.show(number)
+    onOpenChanged: if (open) { Hyprland.refreshToplevels(); Desktop.refresh() }
 
     // Keep the map right if windows move while you're looking at it
     Connections {
@@ -146,7 +154,7 @@ Section {
         Label {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: root.empty ? 0 : -3
-            text: Prefs.numbers === "kanji" ? "一二三四五六七八九十".charAt(root.number - 1) : root.number
+            text: root.special ? root.title.charAt(0).toUpperCase() : Prefs.numbers === "kanji" ? "一二三四五六七八九十".charAt(root.number - 1) : root.number
             color: words.color
         }
         Row {
@@ -299,7 +307,7 @@ Section {
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: Desktop.jumpTo(win.modelData)
+                onClicked: root.special ? root.chosen() : Desktop.jumpTo(win.modelData)
             }
         }
     }
