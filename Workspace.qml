@@ -21,7 +21,7 @@ Section {
     readonly property bool urgent: special ? windows.some(t => t.urgent) : Desktop.urgent(number)
 
     readonly property bool empty: windows.length === 0
-    readonly property color hue: urgent ? Theme.red : special ? Theme.blue :[Theme.pink, Theme.orange, Theme.yellow, Theme.green, Theme.blue][(number - 1) % 5]
+    readonly property color hue: urgent ? Theme.red : special ? Theme.violet :[Theme.pink, Theme.orange, Theme.yellow, Theme.green, Theme.blue][(number - 1) % 5]
 
     // The map: 280px wide, shaped like the screen
     readonly property int mapWidth: 280
@@ -126,7 +126,7 @@ Section {
     spanWidth: empty ? 136 : mapWidth
     spanHeight: Theme.tile + Theme.gap + (empty ? 88 : mapHeight)
 
-    onClicked: special ? chosen() : Desktop.show(number)
+    onClicked: special ? chosen() : Desktop.jumpTo(win.modelData)
     onOpenChanged: if (open) { Hyprland.refreshToplevels(); Desktop.refresh() }
 
     // Keep the map right if windows move while you're looking at it
@@ -307,8 +307,7 @@ Section {
             MouseArea {
                 anchors.fill: parent
                 cursorShape: Qt.PointingHandCursor
-                onClicked: root.special ? root.chosen() : Desktop.show(root.number)
-
+                onClicked: root.special ? root.chosen() : Desktop.jumpTo(win.modelData)
             }
         }
     }
@@ -334,7 +333,7 @@ Section {
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
-            onClicked: Desktop.show(root.number)
+            onClicked: Desktop.jumpTo(win.modelData)
         }
     }
 }

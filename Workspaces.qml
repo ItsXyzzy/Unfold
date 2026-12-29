@@ -26,7 +26,7 @@ Item {
     readonly property int long: Prefs.dots && active >= 1 && active <= Desktop.count ? 24 : 0
     readonly property int specialStart: Desktop.count * pitch + long + Theme.gap
     readonly property int specialLong: Prefs.dots && openIndex >= 0 ? 24 : 0
-    width : specials.length ? specailStart + specials.length * pitch - Theme.gap + specialLong : Desktop.count * pitch - Theme.gap + long
+    width : specials.length ? specialStart + specials.length * pitch - Theme.gap + specialLong : Desktop.count * pitch - Theme.gap + long
     height: Theme.tile
     z: unfolded ? 2 : 1
 
