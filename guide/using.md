@@ -25,6 +25,7 @@ Type `!settings` in the launcher.
 - Tab goes through the pages: Look, Bar, Time and Saved
 - Everything changes as you pick it. Enter keeps it, Escape puts it all back
 - Tiles can be smoke, glass, black or white. White changes the menus too, but not the lock screen or the password prompt
+- Themed apps are kitty, Thunar, Discord and Zen, if you use [their themes](looks.md). They match the tiles, or stay on smoke whatever you pick
 - App icons are black, so they match the rest of the bar. Colour uses your icon theme instead. The tray always keeps its own
 - Workspaces can be numbers, dots or kanji. Kanji need a font that has them, like `noto-fonts-cjk`
 - Bottom puts the bar along the bottom of the screen, with everything unfolding upwards

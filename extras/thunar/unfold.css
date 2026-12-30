@@ -1,8 +1,7 @@
-/* Thunar, to match unfold. The colours come from your wallpaper: unfold writes them down when they change. */
-@import url("../../.local/state/unfold/gtk.css");
+/* Thunar, to match unfold. The colours come from your wallpaper, and tile, solid, paper
+   and lift from the bar's tiles. They're not in here because GTK only reads this once. They're in a
+   small theme that extras/thunar/dress makes, and GTK swaps those while things are open. */
 @define-color ink #120C20;
-@define-color smoke rgba(18, 12, 32, .8);
-@define-color paper #FFFFFF;
 
 window.thunar, window.thunar.background { background: transparent; }
 window.thunar * { font-family: Barlow, sans-serif; font-weight: 600; font-size: 15px; border-radius: 0; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; outline: none; }
@@ -11,17 +10,17 @@ window.thunar menubar, window.thunar toolbar, window.thunar statusbar, window.th
 window.thunar > box, window.thunar > grid { margin: 8px; }
 /* menu */
 window.thunar menubar { padding: 0 0 8px; background: transparent; }
-window.thunar menubar > menuitem { background: @smoke; color: @paper; padding: 9px 14px; margin-right: 0; }
+window.thunar menubar > menuitem { background: @tile; color: @paper; padding: 9px 14px; margin-right: 0; }
 window.thunar menubar > menuitem:hover { background: @violet; color: @ink; }
 /* The spinner on the far right */
 window.thunar menubar > menuitem:disabled { background: transparent; }
 /* tool bar */
 window.thunar toolbar { padding: 0 0 8px; margin-right: -8px; }
-window.thunar toolbar button { background: @smoke; color: @paper; min-width: 40px; min-height: 40px; padding: 0; margin: 0 8px 0 0; border: none; }
+window.thunar toolbar button { background: @tile; color: @paper; min-width: 40px; min-height: 40px; padding: 0; margin: 0 8px 0 0; border: none; }
 window.thunar toolbar button:hover { background: @violet; color: @ink; }
-window.thunar toolbar button:disabled { color: alpha(white,.34); }
+window.thunar toolbar button:disabled { color: alpha(@paper,.34); }
 window.thunar toolbar button:checked { background: @violet; color: @ink; }
-window.thunar toolbar entry { background: @smoke; color: @paper; border: none; min-height: 40px; padding: 0 12px; margin: 0 8px 0 0; }
+window.thunar toolbar entry { background: @tile; color: @paper; border: none; min-height: 40px; padding: 0 12px; margin: 0 8px 0 0; }
 window.thunar toolbar entry:focus { box-shadow: inset 0 0 0 3px @violet; }
 window.thunar entry selection { background: @violet; color: @ink; }
 window.thunar toolbar button.path-bar-button, window.thunar toolbar button.text-button { padding: 0 12px; }
@@ -29,26 +28,26 @@ window.thunar toolbar button.path-bar-button, window.thunar toolbar button.text-
 window.thunar toolbar toolitem widget button:disabled, window.thunar .path-bar button:disabled, window.thunar .path-bar button:first-child { background: transparent; }
 /* side */
 window.thunar .sidebar, window.thunar .sidebar .view { background: transparent; }
-window.thunar .sidebar { background: @smoke; border: none; padding: 0; }
+window.thunar .sidebar { background: @tile; border: none; padding: 0; }
 window.thunar .sidebar .view { color: @paper; background: transparent; padding: 6px; }
-window.thunar .sidebar .view:hover { background: #3A2F56; }
-window.thunar .sidebar .view:selected { background: @paper; color: @ink; }
+window.thunar .sidebar .view:hover { background: @lift; }
+window.thunar .sidebar .view:selected { background: @paper; color: @solid; }
 window.thunar paned > separator { background: transparent; min-width: 8px; min-height: 8px; }
-/* files. White, because it goes with every colour of folder. */
-window.thunar .standard-view { background: @smoke; border: none; }
+/* files. The one you've picked is white, or black on white, because that goes with every colour of folder. */
+window.thunar .standard-view { background: @tile; border: none; }
 window.thunar .standard-view .view { background: transparent; color: @paper; }
-window.thunar .standard-view .view:selected { background: @paper; color: @ink; }
+window.thunar .standard-view .view:selected { background: @paper; color: @solid; }
 window.thunar .standard-view .rubberband, window.thunar rubberband { background: alpha(@violet,.25); border: 3px solid @violet; }
-window.thunar treeview header button { background: @ink; color: @paper; border: none; padding: 8px 10px; }
+window.thunar treeview header button { background: @solid; color: @paper; border: none; padding: 8px 10px; }
 /* tabs */
 window.thunar notebook > header { background: transparent; border: none; padding: 0 0 8px; }
-window.thunar notebook > header tab { background: @smoke; color: @paper; border: none; padding: 8px 14px; margin-right: 8px; }
+window.thunar notebook > header tab { background: @tile; color: @paper; border: none; padding: 8px 14px; margin-right: 8px; }
 window.thunar notebook > header tab:checked { background: @green; color: @ink; }
 /* bottom */
-window.thunar statusbar { background: @smoke; color: @paper; padding: 4px 4px; margin: 8px -10px 0; }
+window.thunar statusbar { background: @tile; color: @paper; padding: 4px 4px; margin: 8px -10px 0; }
 window.thunar scrollbar { background: transparent; border: none; }
 window.thunar scrollbar slider { background: @violet; min-width: 8px; min-height: 8px; border: 4px solid transparent; }
 /* Right click menus, in every GTK 3 app */
-menu, .menu, .context-menu { background: @ink; color: @paper; border: 3px solid @violet; border-radius: 0; padding: 0; font-family: Barlow, sans-serif; font-weight: 600; font-size: 15px; }
+menu, .menu, .context-menu { background: @solid; color: @paper; border: 3px solid @violet; border-radius: 0; padding: 0; font-family: Barlow, sans-serif; font-weight: 600; font-size: 15px; }
 menu menuitem, .context-menu menuitem { border-radius: 0; padding: 8px 14px; }
 menu menuitem:hover, .context-menu menuitem:hover { background: @violet; color: @ink; }

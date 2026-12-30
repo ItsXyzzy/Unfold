@@ -16,6 +16,10 @@ if [ "$1" = undo ]; then
         rm "$state/gtk.tmp"
     fi
     [ -L "$config/unfold.css" ] && rm "$config/unfold.css"
+    if [ -f "$state/theme-before" ]; then
+        gsettings set $look gtk-theme "$(cat "$state/theme-before")" && rm "$state/theme-before"
+        rm -rf "$data"/themes/unfold-*
+    fi
     [ -f "$state/icons-before" ] && gsettings set $look icon-theme "$(cat "$state/icons-before")" && rm "$state/icons-before"
     thunar -q 2>/dev/null
     echo "Done. Thunar's back how it was."
@@ -26,11 +30,11 @@ mkdir -p "$config" "$state" "$data/icons/unfold" "$data/fonts/unfold"
 cp "$here"/../../fonts/Barlow-*.ttf "$data/fonts/unfold/"
 command -v fc-cache >/dev/null && fc-cache "$data/fonts/unfold"
 
+ln -sf "$here/unfold.css" "$config/unfold.css"
 # The colours unfold's using now, or its own if it hasn't run yet
-now=$(sed -n 's/^@define-color .* #\([0-9A-Fa-f]*\);$/\1/p' "$state/gtk.css" 2>/dev/null)
+now=$(sed -n 's/^@define-color .* #\([0-9A-Fa-f]*\);$/\1/p' "$state/gtk.css" 2>/dev/null | head -n 6)
 "$here/dress" ${now:-FF6B97 FF8F4A FFD23F 4FE0A0 58B4FF B08CFF}
 
-ln -sf "$here/unfold.css" "$config/unfold.css"
 # Imports only count at the top, so it goes after the last one that's there
 touch "$config/gtk.css"
 if ! grep -qxF "$line" "$config/gtk.css"; then

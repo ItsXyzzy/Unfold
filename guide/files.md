@@ -13,7 +13,7 @@ A tile is a `Section`, and everything that opens from it is a `Block`, hinged on
 | `Prefs.qml` | What you've chosen in the settings |
 | `Looks.qml` | Looks you've saved, and the codes for sharing them |
 | `Hues.qml` | Picks colours from the wallpaper |
-| `Borders.qml` | Tells Hyprland the colours for window borders, kitty the ones for its cursor, and fills in the Discord and Thunar themes |
+| `Borders.qml` | Tells Hyprland the colours for window borders, and gives kitty, Discord, Thunar and Zen their colours and backgrounds |
 
 ## Parts everything is made of
 

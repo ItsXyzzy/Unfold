@@ -2,7 +2,7 @@
  * @name unfold
  * @description Square tiles in your wallpaper's colours, to match the unfold shell. Built on system24 and midnight by refact0r.
  * @author Craig
- * @version 1.0.0
+ * @version 1.1.0
  * @source https://github.com/ItsXyzzy/Unfold
 */
 
@@ -21,29 +21,36 @@
     --unfold-green: #4FE0A0;
     --unfold-blue: #58B4FF;
     --unfold-violet: #B08CFF;
+    /* What the bar's tiles are made of */
+    --unfold-tile: rgba(18, 12, 32, 0.8);
+    --unfold-solid: #120C20;
+    --unfold-paper: #FFFFFF;
+    --unfold-lift: #3A2F56;
+    /* How much darker coloured writing gets. Only white tiles need it. */
+    --unfold-deepen: 0%;
 
     --colors: on;
 
     /* Text, from on top of a colour down to barely there */
     --text-0: #120C20;
-    --text-1: #FFFFFF;
-    --text-2: #FFFFFF;
-    --text-3: #EFEAF8;
-    --text-4: #A79EC0;
-    --text-5: #8A80A6;
+    --text-1: var(--unfold-paper);
+    --text-2: var(--unfold-paper);
+    --text-3: color-mix(in srgb, var(--unfold-paper) 92%, var(--unfold-lift));
+    --text-4: color-mix(in srgb, var(--unfold-paper) 62%, var(--unfold-lift));
+    --text-5: color-mix(in srgb, var(--unfold-paper) 50%, var(--unfold-lift));
 
-    /* Dark parts, lightest first. 4 is the tiles and 3 is what's between them. */
-    --bg-1: #3A2F56;
-    --bg-2: #2B2145;
-    --bg-3: #120C20;
-    --bg-4: #1C1530;
-    --hover: #2B2145;
-    --active: #3A2F56;
-    --active-2: #3A2F56;
-    --message-hover: #251C3C;
+    /* 4 is the panels, and the rest go on top of them. 3 is menus and cards, so it can't be see-through. */
+    --bg-1: var(--unfold-lift);
+    --bg-2: color-mix(in srgb, var(--unfold-lift) 62%, var(--unfold-solid));
+    --bg-3: var(--unfold-solid);
+    --bg-4: var(--unfold-tile);
+    --hover: color-mix(in srgb, var(--unfold-lift) 62%, transparent);
+    --active: var(--unfold-lift);
+    --active-2: var(--unfold-lift);
+    --message-hover: color-mix(in srgb, var(--unfold-lift) 45%, transparent);
 
     /* These follow the wallpaper */
-    --accent-1: var(--unfold-blue);
+    --accent-1: color-mix(in srgb, var(--unfold-blue), var(--unfold-paper) var(--unfold-deepen));
     --accent-2: var(--unfold-violet);
     --accent-3: var(--unfold-violet);
     --accent-4: color-mix(in srgb, var(--unfold-violet), white 20%);
@@ -61,32 +68,32 @@
     --streaming: #B08CFF;
     --offline: #8A80A6;
 
-    --border-light: #2B2145;
-    --border: #3A2F56;
-    --border-hover: #3A2F56;
+    --border-light: var(--bg-2);
+    --border: var(--unfold-lift);
+    --border-hover: var(--unfold-lift);
     --button-border: transparent;
 
-    --red-1: #FF8585;
+    --red-1: color-mix(in srgb, #FF8585, var(--unfold-paper) var(--unfold-deepen));
     --red-2: #FF5A5A;
     --red-3: #FF5A5A;
     --red-4: #FF7575;
     --red-5: #E04A4A;
-    --green-1: #4FE0A0;
+    --green-1: color-mix(in srgb, #4FE0A0, var(--unfold-paper) var(--unfold-deepen));
     --green-2: #4FE0A0;
     --green-3: #4FE0A0;
     --green-4: #7AEBBA;
     --green-5: #3FC488;
-    --blue-1: #58B4FF;
+    --blue-1: color-mix(in srgb, #58B4FF, var(--unfold-paper) var(--unfold-deepen));
     --blue-2: #58B4FF;
     --blue-3: #58B4FF;
     --blue-4: #82C7FF;
     --blue-5: #459BE0;
-    --yellow-1: #FFD23F;
+    --yellow-1: color-mix(in srgb, #FFD23F, var(--unfold-paper) var(--unfold-deepen));
     --yellow-2: #FFD23F;
     --yellow-3: #FFD23F;
     --yellow-4: #FFDE73;
     --yellow-5: #E0B832;
-    --purple-1: #B08CFF;
+    --purple-1: color-mix(in srgb, #B08CFF, var(--unfold-paper) var(--unfold-deepen));
     --purple-2: #B08CFF;
     --purple-3: #B08CFF;
     --purple-4: #C5A9FF;
@@ -99,7 +106,7 @@ body {
     font-weight: 500;
     letter-spacing: normal;
 
-    /* The bar's gap. Panels are solid tiles, so they don't need an edge. */
+    /* The bar's gap. Panels are tiles, so they don't need an edge. */
     --gap: 8px;
     --border-thickness: 0px;
     --divider-thickness: 3px;
@@ -113,6 +120,11 @@ body {
     --custom-window-controls: off;
     --custom-dms-icon: off;
     --small-user-panel: on;
+
+    /* Lets your wallpaper through the gaps and the panels. Also needs window transparency turned on in
+       Vencord's settings. Without that it's the same, but dark behind. */
+    --transparency-tweaks: on;
+    --remove-bg-layer: on;
 
     --unrounding: on;
     --round-pfp: off;
@@ -134,6 +146,36 @@ body,
     --badge-notification-background: var(--unfold-pink);
     --mention-background: var(--unfold-yellow);
     --mention-foreground: var(--text-0);
+
+    --app-frame-background: transparent;
+    /* These open on top of other things, or are writing, so they can't be see-through */
+    --modal-background: var(--bg-3);
+    --modal-footer-background: var(--bg-3);
+    --user-profile-overlay-background: var(--bg-3);
+    --user-profile-note-background-focus: var(--bg-3);
+    --control-expressive-text-default: var(--bg-3);
+    --control-expressive-text-hover: var(--bg-3);
+    --control-expressive-text-active: var(--bg-3);
+    --control-expressive-icon-default: var(--bg-3);
+    --control-expressive-icon-hover: var(--bg-3);
+    --control-expressive-icon-active: var(--bg-3);
+    --control-overlay-primary-text-default: var(--bg-3);
+    --control-overlay-primary-text-hover: var(--bg-3);
+    --control-overlay-primary-text-active: var(--bg-3);
+    --control-overlay-primary-icon-default: var(--bg-3);
+    --control-overlay-primary-icon-hover: var(--bg-3);
+    --control-overlay-primary-icon-active: var(--bg-3);
+}
+
+/* Who's typing goes under the messages. There's a strip behind it that hides them, but with see-through
+   panels it's a darker stripe, so the messages stop there instead. */
+[class*='chatContent_']:has(> [class*='form_'] > [class*='typing_']) [class*='messagesWrapper_'] {
+    &::before {
+        background: none !important;
+    }
+    & > [class*='scroller_'] {
+        mask-image: linear-gradient(#000 calc(100% - 26px), transparent 0);
+    }
 }
 
 /* The channel or person you're on */
@@ -197,6 +239,11 @@ body,
     display: none;
 }
 
+/* Menus are the same colour as what's under them, so they need an edge */
+[role='menu'][class*='menu_'] {
+    outline: 3px solid var(--unfold-lift);
+}
+
 /* Where you type */
 [class*='channelTextArea_'] {
     background: var(--bg-2) !important;
@@ -206,9 +253,10 @@ body,
     box-shadow: inset 0 0 0 3px var(--unfold-violet) !important;
 }
 
-/* Code */
+/* Code is always on dark, because Discord's colours for it are bright */
 code {
-    background: var(--bg-3) !important;
+    background: #120C20 !important;
+    color: #EFEAF8;
     border: 0 !important;
 }
 

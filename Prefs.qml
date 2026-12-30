@@ -11,6 +11,7 @@ Singleton {
 
     readonly property var usual: ({
             tiles: "smoke",
+            apps: "match",
             icons: "black",
             paper: "stays",
             behind: "none",
@@ -34,6 +35,8 @@ Singleton {
 
     // smoke, glass, black or white
     property string tiles: usual.tiles
+    // What kitty, Thunar, Discord and Zen are made of: match for the same as the tiles, or smoke
+    property string apps: usual.apps
     // What apps look like: black, or colour for the ones in your icon theme
     property string icons: usual.icons
     // stays, or sun to change the wallpaper through the day
@@ -87,6 +90,7 @@ Singleton {
     readonly property var pages: ["Look", "Bar", "Time", "Saved"]
     readonly property var rows: [
         { page: "Look", key: "tiles", name: "Tiles", options: [["smoke", "Smoke"], ["glass", "Glass"], ["black", "Black"], ["white", "White"]] },
+        { page: "Look", key: "apps", name: "Themed apps", options: [["match", "Match the tiles"], ["smoke", "Always smoke"]] },
         { page: "Look", key: "icons", name: "App icons", options: [["black", "Black"], ["colour", "Colour"]] },
         { page: "Look", key: "behind", name: "Behind them", options: [["none", "Nothing"], ["strip", "One strip"]] },
         { page: "Look", key: "numbers", name: "Workspaces", options: [["numbers", "1 2 3"], ["dots", "Dots"], ["kanji", "一二三"]] },
@@ -135,7 +139,7 @@ Singleton {
     }
 
     function all(): var {
-        return { tiles, icons, paper, behind, numbers, where, middle, bar, speed, clock, hours, week, units, hidden };
+        return { tiles, apps, icons, paper, behind, numbers, where, middle, bar, speed, clock, hours, week, units, hidden };
     }
     function put(some: var): void {
         // Tiles slide to their new places, but only when it's you moving them

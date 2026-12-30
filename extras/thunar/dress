@@ -1,11 +1,30 @@
 #!/bin/sh
 # Fills in the colours. unfold runs this whenever they change.
-#   dress pink orange yellow green blue violet      like FF6B97, without the #
-# The icons are only made if setup has been run.
-[ $# -eq 6 ] || exit 1
+#   dress pink orange yellow green blue violet [tile solid paper lift]
+# The first six are like FF6B97, without the #. The rest are what the window's made of, and can be
+# any colour GTK knows. Leave them out to keep the ones it has.
+# The theme and the icons are only made if setup has been run.
+[ $# -eq 6 ] || [ $# -eq 10 ] || exit 1
 here=$(dirname "$(readlink -f "$0")")
 state="${XDG_STATE_HOME:-$HOME/.local/state}/unfold"
-icons="${XDG_DATA_HOME:-$HOME/.local/share}/icons/unfold"
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+config="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0"
+icons="$data/icons/unfold"
+look="org.gnome.desktop.interface"
+six="$1 $2 $3 $4 $5 $6"
+
+if [ $# -eq 10 ]; then
+    made="@define-color tile $7;
+@define-color solid $8;
+@define-color paper $9;
+@define-color lift ${10};"
+else
+    made=$(grep -E '^@define-color (tile|solid|paper|lift) ' "$state/gtk.css" 2>/dev/null)
+    [ -n "$made" ] || made="@define-color tile rgba(18, 12, 32, 0.8);
+@define-color solid #120C20;
+@define-color paper #FFFFFF;
+@define-color lift #3A2F56;"
+fi
 
 mkdir -p "$state"
 cat > "$state/gtk.css" <<END
@@ -16,10 +35,44 @@ cat > "$state/gtk.css" <<END
 @define-color green #$4;
 @define-color blue #$5;
 @define-color violet #$6;
+$made
 END
 
+# GTK only looks again when the theme's name changes, so every set of colours gets a name of its own.
+# It's your usual theme, with these colours on top.
+if [ -L "$config/unfold.css" ] && command -v gsettings >/dev/null; then
+    now=$(gsettings get $look gtk-theme | tr -d "'")
+    case "$now" in
+        unfold-*) ;;
+        *) echo "$now" > "$state/theme-before" ;;
+    esac
+    usual=$(cat "$state/theme-before" 2>/dev/null)
+    for dir in "$HOME/.themes" "$data/themes" /usr/local/share/themes /usr/share/themes; do
+        [ -n "$usual" ] && [ -f "$dir/$usual/gtk-3.0/gtk.css" ] && from="$dir/$usual" && break
+    done
+    name="unfold-$({ echo "$from"; cat "$state/gtk.css"; } | cksum | cut -d' ' -f1)"
+    if [ "$now" != "$name" ]; then
+        mkdir -p "$data/themes/$name/gtk-3.0"
+        for file in gtk gtk-dark; do
+            if [ -z "$from" ]; then
+                base="resource:///org/gtk/libgtk/theme/Adwaita/$file.css"
+            elif [ -f "$from/gtk-3.0/$file.css" ]; then
+                base="file://$from/gtk-3.0/$file.css"
+            else
+                base="file://$from/gtk-3.0/gtk.css"
+            fi
+            { echo "@import url(\"$base\");"; cat "$state/gtk.css"; } > "$data/themes/$name/gtk-3.0/$file.css"
+        done
+        [ -d "$from/gtk-4.0" ] && ln -sfn "$from/gtk-4.0" "$data/themes/$name/gtk-4.0"
+        gsettings set $look gtk-theme "$name"
+        for old in "$data"/themes/unfold-*; do
+            [ "$old" = "$data/themes/$name" ] || rm -rf "$old"
+        done
+    fi
+fi
+
 [ -d "$icons" ] || exit 0
-[ "$(cat "$icons/colours" 2>/dev/null)" = "$*" ] && [ ! "$here/icons" -nt "$icons/colours" ] && exit 0
+[ "$(cat "$icons/colours" 2>/dev/null)" = "$six" ] && [ ! "$here/icons" -nt "$icons/colours" ] && exit 0
 cd "$here/icons" || exit 1
 for folder in places mimetypes devices; do
     mkdir -p "$icons/$folder"
@@ -28,6 +81,11 @@ for folder in places mimetypes devices; do
     done
 done
 cp index.theme "$icons/index.theme"
-echo "$*" > "$icons/colours"
-# So apps that are open notice
+echo "$six" > "$icons/colours"
+# Apps that are open only notice if it goes away and comes back
 touch "$icons"
+if command -v gsettings >/dev/null && [ "$(gsettings get $look icon-theme)" = "'unfold'" ]; then
+    gsettings set $look icon-theme hicolor
+    sleep 0.3
+    gsettings set $look icon-theme unfold
+fi

@@ -50,7 +50,7 @@ function fish_prompt
     test $code -ne 0; and __unfold_block FF5A5A $code
 
     echo
-    set_color (test $code -eq 0; and echo B08CFF; or echo FF5A5A)
+    set_color (test $code -eq 0; and echo magenta; or echo red)
     echo -n '❯ '
     set_color normal
 end
