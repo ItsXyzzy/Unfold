@@ -88,6 +88,7 @@ Singleton {
         ["Clipboard", "clips", "yellow", "copy paste history", "clips"],
         ["Screenshot", "camera", "violet", "capture picture grab", () => Capture.startSoon(false)],
         ["Record screen", "film", "pink", "capture video recording stop", () => Capture.recording ? Capture.stop() : Capture.startSoon(true)],
+        ["Overview", "layers", "blue", "workspaces windows expose move", () => Overview.later()],
         ["Wallpaper", "picture", "violet", "background picture colours colors", "wallpapers"],
         ["Settings", "sliders", "blue", "bar preferences options tiles look", "settings"],
         ["Saved looks", "clips", "green", "themes codes share", "looks"],

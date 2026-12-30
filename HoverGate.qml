@@ -18,6 +18,9 @@ QtObject {
     onPinnedChanged: if (!pinned && over === "" && open !== "") leaving.restart()
 
     function enter(key: string): void {
+        // The overview's in front of anything that would unfold
+        if (Overview.open)
+            return;
         over = key;
         leaving.stop();
         if (open !== key)
@@ -38,6 +41,7 @@ QtObject {
 
     // Opens straight away and stays open, for things opened from the keyboard
     function show(key: string): void {
+        Overview.shut();
         entering.stop();
         leaving.stop();
         open = key;

@@ -6,7 +6,7 @@ Hover a tile to open it. These are the things you might not find by yourself.
 
 | On the bar | In the launcher | Everywhere else |
 |---|---|---|
-| [Workspaces](#workspaces)<br>[Weather](#weather)<br>[Clock](#clock)<br>[Performance](#performance)<br>[Music](#music)<br>[Notes](#notes)<br>[Volume](#volume)<br>[Wi-Fi](#wi-fi)<br>[Bluetooth](#bluetooth)<br>[Notifications](#notifications)<br>[Battery](#battery)<br>[Power](#power) | [Launcher](#launcher)<br>[Settings](#settings)<br>[Clipboard](#clipboard)<br>[Screenshots and recording](#screenshots-and-recording)<br>[Wallpaper](#wallpaper) | [Volume and brightness keys](#volume-and-brightness-keys)<br>[Password prompt](#password-prompt)<br>[Lock screen](lock-screen.md) |
+| [Workspaces](#workspaces)<br>[Overview](#overview)<br>[Weather](#weather)<br>[Clock](#clock)<br>[Performance](#performance)<br>[Music](#music)<br>[Notes](#notes)<br>[Volume](#volume)<br>[Wi-Fi](#wi-fi)<br>[Bluetooth](#bluetooth)<br>[Notifications](#notifications)<br>[Battery](#battery)<br>[Power](#power) | [Launcher](#launcher)<br>[Settings](#settings)<br>[Clipboard](#clipboard)<br>[Screenshots and recording](#screenshots-and-recording)<br>[Wallpaper](#wallpaper) | [Volume and brightness keys](#volume-and-brightness-keys)<br>[Password prompt](#password-prompt)<br>[Lock screen](lock-screen.md) |
 
 ## Launcher
 
@@ -87,6 +87,17 @@ About the files:
 - Red means something there wants attention
 - Special workspaces show up after the numbers once there's a window in one. Click to open or close it
 - Name a special workspace `discord`, `music`, `mail`, `browser`, `notes`, `code`, `terminal`, `files` or `games` and it gets an icon, or a kanji if that's what your numbers are. Others get their first letter, or 特
+
+## Overview
+
+Every workspace at once, special ones too. Type `!overview` in the launcher, or [give it a key](setup.md).
+
+- Click a window or a workspace: go there
+- Drag a window onto another workspace: move it. Escape puts it back
+- Middle click a window, or click its cross: close it
+- `1` to `0`, or the arrows and Enter, work as well. Escape goes back to where you were
+
+The windows on your own workspace keep moving while it's open. The rest are pictures from when you opened it, as apps don't draw anything while they're hidden.
 
 ## Weather
 

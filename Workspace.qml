@@ -15,19 +15,8 @@ Section {
     readonly property string title: special.replace(/^special:/, "")
     signal chosen()
     // What goes on it instead of a letter, going by its name
-    readonly property string mark: ({
-            discord: "chat", chat: "chat", messages: "chat",
-            music: "music", spotify: "music",
-            mail: "mail", email: "mail",
-            browser: "world", web: "world",
-            notes: "pencil",
-            code: "code",
-            terminal: "terminal",
-            files: "folder",
-            steam: "gamepad", games: "gamepad"
-        })[title.toLowerCase()] ?? ""
-    // The same in kanji: talk, sound, letter, net, note, make, end, book, play. Anything else is just "special".
-    readonly property string sign: ({ chat: "話", music: "音", mail: "信", world: "網", pencil: "記", code: "作", terminal: "端", folder: "書", gamepad: "遊" })[mark] ?? "特"
+    readonly property string mark: special ? Desktop.markOf(special) : ""
+    readonly property string sign: Desktop.signOf(special)
 
     readonly property var windows: special
       ? Hyprland.toplevels.values.filter(t => (t.lastIpcObject?.workspace?.name ?? t.workspace?.name) === special)
