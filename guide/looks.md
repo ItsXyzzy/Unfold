@@ -4,6 +4,7 @@
 
 unfold can share its colours with the rest of your desktop, and updates them when you change the wallpaper.
 
+- [One background for everything](#one-background-for-everything)
 - [Window borders](#window-borders)
 - [kitty](#kitty)
 - [fish](#fish)
@@ -11,6 +12,29 @@ unfold can share its colours with the rest of your desktop, and updates them whe
 - [Discord](#discord)
 - [Thunar](#thunar)
 - [Zen](#zen)
+
+## One background for everything
+
+kitty, Thunar, Discord and Zen are made of the same thing as the bar's tiles. Pick smoke, glass, black or white in `!settings` and they all change with it. To leave them on smoke whatever the bar does, set **Themed apps** to **Always smoke**.
+
+Smoke and glass are see-through, and Hyprland's blur is what makes them look frosted:
+
+```lua
+hl.config({ decoration = { blur = { enabled = true, size = 5, passes = 4 } } })
+```
+
+If you also have `active_opacity` or `inactive_opacity` set, leave these four out. Otherwise the writing fades too, and they won't match:
+
+```lua
+hl.window_rule({ match = { class = "^(kitty|[Tt]hunar|zen|discord|vesktop)$" }, opacity = "1.0 override" })
+```
+
+| App | When you change it |
+|---|---|
+| kitty | Straight away |
+| Discord | Straight away, once [window transparency](#discord) is on |
+| Thunar | Straight away |
+| Zen | Straight away if you [let its script run](https://github.com/ItsXyzzy/Unfold-Zen#following-the-bar), or next time it opens |
 
 ## Window borders
 
@@ -37,11 +61,13 @@ Run unfold once first, so the file is there.
 include ${HOME}/.local/state/unfold/kitty.conf
 ```
 
-**The whole look**, with tabs like the workspaces. It needs JetBrains Mono. This replaces your `kitty.conf`, so keep a copy of yours first:
+**The whole look**, with tabs like the workspaces. It needs JetBrains Mono. The background goes with the bar's tiles, and white gets darker colours you can read. This replaces your `kitty.conf`, so keep a copy of yours first:
 
 ```sh
 cp -r ~/Github/unfold/extras/kitty/* ~/.config/kitty/
 ```
+
+Restart kitty once, or it can't change how see-through it is.
 
 It opens fish, so take out `shell fish` if you use something else.
 
@@ -69,6 +95,10 @@ ln -sf ~/Github/unfold/extras/fastfetch/config.jsonc ~/.config/fastfetch/
 
 You need [Vencord](https://vencord.dev) or Vesktop. unfold puts the theme in its themes folder by itself. Turn it on in Discord's settings, under **Vencord**, then **Themes**.
 
+To see your wallpaper through it, turn on window transparency in Vencord's own settings, then quit Discord completely and open it again. Without that it still works, but it's dark behind.
+
+On white tiles, names keep the colours their server gave them, so pale ones can be hard to read.
+
 To change something, edit `extras/discord/unfold.theme.css` and restart unfold. The copy in the themes folder gets written over.
 
 ## Thunar
@@ -79,26 +109,12 @@ Splits the window into blocks, with square folders in your wallpaper's colours. 
 ~/Github/unfold/extras/thunar/setup
 ```
 
-It adds one line to `~/.config/gtk-3.0/gtk.css`, puts Barlow in your fonts, and switches your icons to `unfold`. Other GTK apps get the folders and square menus too. Anything it doesn't draw comes from Papirus. To take it off again:
+It adds one line to `~/.config/gtk-3.0/gtk.css`, puts Barlow in your fonts, switches your icons to `unfold`, and makes a small theme that adds the colours to the GTK theme you already use. That theme gets a new name each time the colours change, like `unfold-1884150153`, because that's how open windows know to update. Other GTK apps get the folders and square menus too. Anything it doesn't draw comes from Papirus. To take it off again:
 
 ```sh
 ~/Github/unfold/extras/thunar/setup undo
 ```
 
-When the colours change, close Thunar with `thunar -q` and open it again to see them.
-
-If Hyprland makes your windows see-through, leave Thunar out, because it already is. In a Lua config:
-
-```lua
-hl.window_rule({ match = { class = "^([Tt]hunar)$" }, opacity = "1.0 override" })
-```
-
 ## Zen
 
-Square tabs, with a colour for each space. It's a theme for [Sine](https://github.com/CosmoCreeper/Sine), and it has [its own page](https://github.com/ItsXyzzy/Unfold-Zen). Install it from there, and unfold gives it your colours by itself.
-
-If Hyprland makes your windows see-through, leave Zen out, or pages will be too. In a Lua config:
-
-```lua
-hl.window_rule({ match = { class = "^zen$" }, opacity = "1.0 override" })
-```
+Square tabs, with a colour for each space. It's a theme for [Sine](https://github.com/CosmoCreeper/Sine), and it has [its own page](https://github.com/ItsXyzzy/Unfold-Zen). Install it from there, and unfold gives it your colours and tiles by itself. In its settings, **Tiles** should be on **Match the bar**.

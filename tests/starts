@@ -1,0 +1,32 @@
+#!/bin/sh
+# Does it start? Opens the whole bar in real Quickshell, on a screen nobody can see.
+# Needs quickshell, sway and dbus. It gets a home of its own, so it can't touch your settings.
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+home=$(mktemp -d)
+trap 'rm -rf "$home"' EXIT
+mkdir -m 700 "$home/run"
+
+# Arch lets sway raise its own priority, and containers refuse to run anything that can. A copy can't.
+cp "$(command -v sway)" "$home/run/sway" || exit 1
+
+cat > "$home/config" <<END
+output HEADLESS-1 resolution 1920x1080
+exec sh -c 'timeout 20 qs --no-color -p "$root" > "$home/log" 2>&1; swaymsg exit'
+END
+
+env -u HYPRLAND_INSTANCE_SIGNATURE -u WAYLAND_DISPLAY -u DISPLAY -u SWAYSOCK \
+    -u XDG_CONFIG_HOME -u XDG_STATE_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME \
+    HOME="$home" XDG_RUNTIME_DIR="$home/run" \
+    WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
+    QT_QPA_PLATFORM=wayland QT_QUICK_BACKEND=software LIBGL_ALWAYS_SOFTWARE=1 \
+    timeout 60 dbus-run-session "$home/run/sway" --unsupported-gpu -c "$home/config" > "$home/sway.log" 2>&1
+
+# Things that aren't there, like Bluetooth, are fine. A name that doesn't exist never is.
+wrong=$(grep -E "Failed to load configuration|ReferenceError|SyntaxError" "$home/log" 2>/dev/null)
+if grep -q "Configuration Loaded" "$home/log" 2>/dev/null && [ -z "$wrong" ]; then
+    echo "It starts."
+    exit
+fi
+echo "It doesn't start."
+[ -f "$home/log" ] && cat "$home/log" || cat "$home/sway.log"
+exit 1
