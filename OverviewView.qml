@@ -22,6 +22,8 @@ Item {
         const now = monitor?.activeWorkspace?.name ?? String(monitor?.activeWorkspace?.id ?? 1);
         return now.startsWith("special") ? "1" : now;
     }
+    // What `under` was when this opened
+    property string began: ""
     // The one that fills the screen when this goes away
     property string hero: ""
     property var places: []
@@ -45,7 +47,13 @@ Item {
         if (next.join() !== places.join())
             places = next;
     }
-    onWindowsChanged: if (home !== "") gather()
+    onWindowsChanged: {
+        // It might have closed while you had hold of it
+        if (carried && !windows.includes(carried))
+            carried = null;
+        if (home !== "")
+            gather();
+    }
 
     // Keeps up with windows opening, closing and moving
     Connections {
@@ -58,10 +66,11 @@ Item {
                 later.restart();
             }
         }
-        // Changed from somewhere else, like the bar or a key
+        // Changed from somewhere else, like the bar or a key. Moving to another screen isn't that.
         function onFocusedWorkspaceChanged(): void {
-            const now = Hyprland.focusedWorkspace?.name ?? "";
-            if (root.steady && now !== root.under && !now.startsWith("special"))
+            const to = Hyprland.focusedWorkspace;
+            const now = to?.name ?? "";
+            if (root.steady && now !== "" && now !== root.began && !now.startsWith("special") && (to.monitor?.name ?? Overview.screen) === Overview.screen)
                 root.leave(now, false);
         }
     }
@@ -190,6 +199,7 @@ Item {
     }
     function settle(): void {
         home = raised || under;
+        began = under;
         hero = home;
         gather();
     }

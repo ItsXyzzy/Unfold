@@ -15,7 +15,7 @@ Item {
     readonly property bool sideways: view.hinge(name) === "left"
     readonly property bool empty: !view.windows.some(one => view.nameOf(one) === name)
     readonly property bool aimed: view.aim === name
-    readonly property color hue: special ? Theme.violet : [Theme.pink, Theme.orange, Theme.yellow, Theme.green, Theme.blue][(Number(name) - 1) % 5]
+    readonly property color hue: special ? Theme.violet : [Theme.pink, Theme.orange, Theme.yellow, Theme.green, Theme.blue][((Number(name) || 1) - 1) % 5]
 
     x: spot?.x ?? 0
     y: spot?.y ?? 0

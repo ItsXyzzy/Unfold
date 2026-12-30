@@ -169,10 +169,16 @@ Item {
         }
     }
     Timer {
-        interval: 120
-        repeat: true
+        // Waits longer each time, in case it's just slow and starting again is what's stopping it
+        property int tries: 0
+        interval: Math.min(1500, 120 * Math.pow(2, tries))
         running: !picture.hasContent && root.view.started && !root.view.parting
-        onTriggered: root.shoot()
+        onRunningChanged: if (picture.hasContent) tries = 0
+        onTriggered: {
+            tries++;
+            root.shoot();
+            Qt.callLater(() => { if (!picture.hasContent) restart(); });
+        }
     }
     // Once when it's probably done, and again in case it was slow about it
     readonly property string shape: `${place} ${real.width} ${real.height}`
