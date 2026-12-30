@@ -2,6 +2,7 @@
 """Quick checks for things that break without saying so. Run it with: python3 tests/checks.py
 It only needs Python. Nothing here touches your own settings, everything happens in a temporary home."""
 
+import json
 import os
 import re
 import shutil
@@ -171,9 +172,85 @@ class Thunar(unittest.TestCase):
         self.assertEqual((self.set_to("gtk-theme"), self.set_to("icon-theme")), ("Mine", "Papirus"))
 
 
+class Spotify(unittest.TestCase):
+    """The same for Spotify, with a stand-in for spicetify that only changes its settings."""
+
+    def setUp(self):
+        self.home = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.home)
+        self.config = self.home / ".config/spicetify/config-xpui.ini"
+        self.app = self.home / "spotify/Apps/xpui"
+        self.picture = self.home / "My wallpaper.PNG"
+        fake = self.home / "bin"
+        for folder in (fake, self.app, self.config.parent):
+            folder.mkdir(parents=True)
+        self.picture.write_bytes(b"a picture")
+        self.config.write_text(f"[Setting]\nspotify_path           = {self.home}/spotify/\ncurrent_theme          = Mine\ncolor_scheme           = Dark\n")
+        (fake / "spicetify").write_text(
+            '#!/bin/sh\n[ "$1" = config ] || exit 0\nshift\n'
+            f'while [ $# -ge 2 ]; do sed -i "s|^$1 *=.*|$1 = $2|" "{self.config}"; shift 2; done\n')
+        (fake / "fc-cache").write_text("#!/bin/sh\n")
+        for file in fake.iterdir():
+            file.chmod(0o755)
+        self.env = {"HOME": str(self.home), "PATH": f"{fake}:{os.environ['PATH']}"}
+        self.looks = [*(f"#{one}" for one in SIX), "rgba(18, 12, 32, 0.8)", "#120C20", "#FFFFFF", "#3A2F56", "dark"]
+
+    def run_script(self, name, *words):
+        done = subprocess.run([ROOT / "extras/spotify" / name, *map(str, words)], env=self.env, capture_output=True, text=True)
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+
+    def told(self):
+        return json.loads((self.app / "unfold.json").read_text())
+
+    def test_left_alone_if_you_have_not_set_it_up(self):
+        self.run_script("dress", *self.looks, self.picture)
+        self.assertEqual(list(self.app.iterdir()), [])
+
+    def test_tells_spotify(self):
+        self.run_script("dress", *self.looks, self.picture)
+        self.run_script("setup")
+        told = self.told()
+        self.assertEqual((told["pink"], told["tile"], told["scheme"]), ("#FF6B97", "rgba(18, 12, 32, 0.8)", "dark"))
+        self.assertRegex(told["wallpaper"], r"^unfold-wallpaper\.png\?\d+$")
+        self.assertEqual((self.app / "unfold-wallpaper.png").read_bytes(), b"a picture")
+        # A new picture needs a new address, or Spotify keeps showing the old one
+        self.picture.write_bytes(b"another")
+        self.run_script("dress", *self.looks, self.picture)
+        self.assertNotEqual(self.told()["wallpaper"], told["wallpaper"])
+        self.run_script("dress", *self.looks, "")
+        self.assertEqual(self.told()["wallpaper"], "")
+
+    def test_theme_takes_what_it_is_told(self):
+        self.run_script("dress", *self.looks, self.picture)
+        self.run_script("setup")
+        theme = read("extras/spotify/theme.js")
+        for name in self.told():
+            with self.subTest(name=name):
+                self.assertRegex(theme, rf'"{name}"|\.{name}\b')
+        css = read("extras/spotify/user.css")
+        made = set(re.findall(r"(--uf-[\w-]+):", css))
+        self.assertEqual(set(re.findall(r"var\((--uf-[\w-]+)", css)) - made, set())
+
+    def test_undo_puts_everything_back(self):
+        before = self.config.read_text().split()
+        self.run_script("dress", *self.looks, self.picture)
+        self.run_script("setup")
+        self.run_script("setup")
+        self.assertIn("current_theme = unfold", self.config.read_text())
+        self.run_script("setup", "undo")
+        self.assertEqual(self.config.read_text().split(), before)
+        self.assertEqual(list(self.app.iterdir()), [])
+        self.assertFalse((self.config.parent / "Themes/unfold").is_symlink())
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_script_makes_sense(self):
+        done = subprocess.run(["node", "--check", ROOT / "extras/spotify/theme.js"], capture_output=True, text=True)
+        self.assertEqual(done.stderr, "")
+
+
 class Files(unittest.TestCase):
     def test_scripts_make_sense(self):
-        for name in ("rescue", "extras/thunar/dress", "extras/thunar/setup"):
+        for name in ("rescue", "extras/thunar/dress", "extras/thunar/setup", "extras/spotify/dress", "extras/spotify/setup"):
             with self.subTest(file=name):
                 self.assertTrue(os.access(ROOT / name, os.X_OK), "can't be run")
                 done = subprocess.run(["sh", "-n", ROOT / name], capture_output=True, text=True)

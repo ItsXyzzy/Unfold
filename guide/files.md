@@ -13,7 +13,7 @@ A tile is a `Section`, and everything that opens from it is a `Block`, hinged on
 | `Prefs.qml` | What you've chosen in the settings |
 | `Looks.qml` | Looks you've saved, and the codes for sharing them |
 | `Hues.qml` | Picks colours from the wallpaper |
-| `Borders.qml` | Tells Hyprland the colours for window borders, and gives kitty, Discord, Thunar and Zen their colours and backgrounds |
+| `Borders.qml` | Tells Hyprland the colours for window borders, and gives kitty, Discord, Thunar, Zen and Spotify their colours and backgrounds |
 
 ## Parts everything is made of
 
@@ -93,5 +93,5 @@ GitHub runs these on every pull request. `tests/starts` needs sway, so it's easi
 
 | File | What it checks |
 |---|---|
-| `tests/checks.py` | Settings get saved, icons and links exist, and the Thunar scripts work and undo themselves. Run it with `python3 tests/checks.py` |
+| `tests/checks.py` | Settings get saved, icons and links exist, and the Thunar and Spotify scripts work and undo themselves. Run it with `python3 tests/checks.py` |
 | `tests/starts` | Opens the bar in real Quickshell, on a screen nobody can see |
