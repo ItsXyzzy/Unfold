@@ -23,7 +23,7 @@ Block {
     readonly property string words: note?.words ?? ""
     // Nothing but a few words, so they can be as big as they like
     readonly property bool poster: !listed && !linked && words === ""
-    readonly property int titleSize: across > 1 && down > 2 && (note?.title.length ?? 0) < 14 ? 42 : across > 1 && down > 1 ? 30 : 20
+    readonly property int titleSize: across > 1 && down > 2 && (note?.title.length ?? 0) < 14 ? 42 : across > 1 && down > 1 ? (note?.title.length ?? 0) < 20 ? 30 : 24 : 20
 
     x: last[0] * 160
     y: 96 + last[1] * 80

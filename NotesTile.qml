@@ -119,7 +119,20 @@ Section {
     // Never shrinks while it's open, so it can't close under the mouse
     readonly property int depth: 96 + (editing !== "" ? most : rows) * 80 - 8
     property int deepest: depth
-    onDepthChanged: deepest = open ? Math.max(deepest, depth) : depth
+    onDepthChanged: {
+        if (!open)
+            return; // it might still be folding away, so that waits until it's next opened
+        deepest = Math.max(deepest, depth);
+        gliding = true;
+        drop = Prefs.low ? deepest - depth : 0;
+    }
+    // With the bar at the bottom, that would leave a gap under the notes, so they come down to fill it
+    property real drop: 0
+    property bool gliding: false
+    Behavior on drop {
+        enabled: root.gliding
+        NumberAnimation { duration: 260 * Theme.pace; easing.type: Easing.OutCubic }
+    }
 
     // ---- Typing
 
@@ -264,6 +277,9 @@ Section {
 
     onOpenChanged: {
         if (open) {
+            gliding = false;
+            drop = 0;
+            deepest = depth;
             Notes.refresh();
         } else {
             summoned = false;
@@ -274,7 +290,6 @@ Section {
             turning = false;
             starts = [0];
         }
-        deepest = depth;
     }
     // If there are fewer than there were, this page might not exist any more
     readonly property int howMany: Notes.list.length
@@ -459,6 +474,7 @@ Section {
 
     Item {
         readonly property bool upright: true
+        y: root.drop
         width: root.spanWidth
         height: root.spanHeight
 
