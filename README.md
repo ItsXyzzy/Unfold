@@ -5,7 +5,7 @@
 **A square, colourful bar for Hyprland, built on Quickshell.**<br>
 Everything opens out of the tile it belongs to.
 
-[Website](https://itsxyzzy.github.io/Unfold/) &nbsp;&nbsp; [Install](#install) &nbsp;&nbsp; [Guide](#guide) &nbsp;&nbsp; [Discord](https://discord.gg/3TrBEpT5g)
+[Website](https://itsxyzzy.github.io/Unfold/) &nbsp;&nbsp; [Install](#install) &nbsp;&nbsp; [Guide](#guide) &nbsp;&nbsp; [Discord](https://discord.gg/3TrBEpT5g) &nbsp;&nbsp; [Discord](https://discord.gg/7WtEFXFMpz)
 
 <img src="guide/images/tour.webp" alt="The launcher, a timer crumbling off the bar, the wallpaper and its colours changing, and the bar settings" width="100%">
 
