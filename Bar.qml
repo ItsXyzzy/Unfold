@@ -28,7 +28,7 @@ PanelWindow {
     color: "transparent"
 
     // Only takes the keyboard for the launcher, the clock if you opened it with a key, or while you're typing in a tile
-    WlrLayershell.keyboardFocus: menu.open || wifi.typing || clock.typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: menu.open || wifi.typing || clock.typing || notes.typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     mask: Region {
         // The strip, or just the edge of the screen to bring the bar back
@@ -52,6 +52,7 @@ PanelWindow {
         }
         Reach { section: clock }
         Reach { section: media }
+        Reach { section: notes }
         Reach { section: volume }
         Reach { section: wifi }
         Reach { section: bluetooth }
@@ -128,7 +129,7 @@ PanelWindow {
     // Clicking anywhere else puts the launcher away, and the clock.
     // Hyprland ends any grab when a panel takes the keyboard, so this has to start
     // after the launcher has the keyboard, or it shuts as soon as it opens.
-    readonly property bool pinnedMenu: (menu.open || clock.open) && hover.pinned
+    readonly property bool pinnedMenu: (menu.open || clock.open || notes.open) && hover.pinned
     property bool watching: false
     onPinnedMenuChanged: if (!pinnedMenu) watching = false
     Timer {
@@ -139,7 +140,7 @@ PanelWindow {
     HyprlandFocusGrab {
         active: root.watching
         windows: [root]
-        onCleared: if (menu.open || clock.open) hover.shut()
+        onCleared: if (menu.open || clock.open || notes.open) hover.shut()
     }
     Connections {
         target: Launch
@@ -156,6 +157,15 @@ PanelWindow {
             const screen = Hyprland.focusedMonitor?.name ?? "";
             if (screen === "" || screen === root.screen?.name)
                 clock.summon(page);
+        }
+    }
+
+    Connections {
+        target: Notes
+        function onAsked(): void {
+            const screen = Hyprland.focusedMonitor?.name ?? "";
+            if (notes.wanted && (screen === "" || screen === root.screen?.name))
+                notes.summon();
         }
     }
 
@@ -209,7 +219,7 @@ PanelWindow {
         id: vitals
         gate: hover
         wanted: Prefs.shows("vitals")
-        visible: there && x + width + Theme.gap <= (root.swapped ? workspaces.x : media.visible ? media.x : volume.x)
+        visible: there && x + width + Theme.gap <= (root.swapped ? workspaces.x : media.visible ? media.x : notes.at)
         x: root.swapped ? 56 + clock.width + Theme.gap + root.before(weather, weather.wanted) : weather.clockX + clock.width + Theme.gap
         y: root.line
     }
@@ -226,13 +236,24 @@ PanelWindow {
         Behavior on aside {
             NumberAnimation { duration: 260 * Theme.pace; easing.type: Easing.OutCubic }
         }
-        x: volume.at - width - Theme.gap - aside
+        x: notes.at - width - Theme.gap - aside
         y: root.line
     }
 
     RecordTile {
         id: recorder
-        x: volume.x - width - Theme.gap
+        x: notes.at - width - Theme.gap
+        y: root.line
+    }
+
+    NotesTile {
+        id: notes
+        // Where the tiles before it go, whether it's there or not
+        readonly property int at: volume.at - (wanted ? width + Theme.gap : 0)
+        gate: hover
+        limit: root.edgeRight
+        wanted: Prefs.shows("notes")
+        x: volume.at - width - Theme.gap
         y: root.line
     }
 

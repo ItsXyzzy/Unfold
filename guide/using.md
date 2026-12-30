@@ -6,7 +6,7 @@ Hover a tile to open it. These are the things you might not find by yourself.
 
 | On the bar | In the launcher | Everywhere else |
 |---|---|---|
-| [Workspaces](#workspaces)<br>[Weather](#weather)<br>[Clock](#clock)<br>[Performance](#performance)<br>[Music](#music)<br>[Volume](#volume)<br>[Wi-Fi](#wi-fi)<br>[Bluetooth](#bluetooth)<br>[Notifications](#notifications)<br>[Battery](#battery)<br>[Power](#power) | [Launcher](#launcher)<br>[Settings](#settings)<br>[Clipboard](#clipboard)<br>[Screenshots and recording](#screenshots-and-recording)<br>[Wallpaper](#wallpaper) | [Volume and brightness keys](#volume-and-brightness-keys)<br>[Password prompt](#password-prompt)<br>[Lock screen](lock-screen.md) |
+| [Workspaces](#workspaces)<br>[Weather](#weather)<br>[Clock](#clock)<br>[Performance](#performance)<br>[Music](#music)<br>[Notes](#notes)<br>[Volume](#volume)<br>[Wi-Fi](#wi-fi)<br>[Bluetooth](#bluetooth)<br>[Notifications](#notifications)<br>[Battery](#battery)<br>[Power](#power) | [Launcher](#launcher)<br>[Settings](#settings)<br>[Clipboard](#clipboard)<br>[Screenshots and recording](#screenshots-and-recording)<br>[Wallpaper](#wallpaper) | [Volume and brightness keys](#volume-and-brightness-keys)<br>[Password prompt](#password-prompt)<br>[Lock screen](lock-screen.md) |
 
 ## Launcher
 
@@ -140,6 +140,17 @@ unfold adds seven presets to it: Flat, Bass, Warm, Voices, Bright, Punch and Sma
 ### Lyrics
 
 - They follow the song. Click a line to jump to it
+
+## Notes
+
+- Type in the box and press Enter to keep a note. Or type `!note buy milk` in the launcher
+- Click a note to write in it, and the plus for a new page. It saves as you go. Escape goes back
+- Click a box to tick it off. Type `[]` and a space to start a list, or use the button to turn every line into one
+- Click a link to open it. Right click it to change it
+- **Bin it** asks again first, and puts the note in your trash
+- Scroll, or click the number in the corner, for the rest. It shows your newest 80
+
+Each note's a Markdown file in `Documents/Notes`, so Obsidian or any editor can open them too. If something else changes a note while you're writing in it, yours is saved next to it. Really long ones open in your text editor. To keep them somewhere else, change `notes` in `Theme.qml`.
 
 ## Volume
 

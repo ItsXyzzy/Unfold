@@ -44,6 +44,13 @@ Singleton {
         onTriggered: Chrono.asked(page)
     }
 
+    // The same for the notes
+    Timer {
+        id: jotting
+        interval: 200
+        onTriggered: Notes.asked()
+    }
+
     // How often each app gets opened, so the ones you use get the big tiles
     property var counts: ({})
     FileView {
@@ -84,6 +91,7 @@ Singleton {
         ["Wallpaper", "picture", "violet", "background picture colours colors", "wallpapers"],
         ["Settings", "sliders", "blue", "bar preferences options tiles look", "settings"],
         ["Saved looks", "clips", "green", "themes codes share", "looks"],
+        ["Notes", "pencil", "yellow", "write jot remember note", () => jotting.restart()],
         ["Timer", "timer", "pink", "clock countdown alarm", () => later("timer")],
         ["Focus", "focus", "violet", "clock pomodoro study", () => later("focus")],
         ["Stopwatch", "watch", "blue", "clock laps", () => later("watch")],
@@ -165,6 +173,13 @@ Singleton {
             return {
                 key: "special", name: Chrono.clock(ms), icon: "", glyph: "timer", hue: "pink", verb: "Enter to start",
                 run: () => Chrono.startTimer(ms)
+            };
+        // "!note buy milk"
+        const jot = /^!\s*(n[a-z]*)\s+(\S.*)$/i.exec(query);
+        if (jot && "notes".startsWith(jot[1].toLowerCase()))
+            return {
+                key: "special", name: jot[2], icon: "", glyph: "pencil", hue: "yellow", verb: "Enter to keep it",
+                run: () => Notes.add(jot[2])
             };
         // Someone's look, like "glass-strip-dots-night"
         if (/^[a-z]+-[a-z-]+$/i.test(query) && Looks.read(query))

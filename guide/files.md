@@ -56,8 +56,9 @@ A tile is a `Section`, and everything that opens from it is a `Block`, hinged on
 
 | Files | What they do |
 |---|---|
-| `Workspace.qml`<br>`Clock.qml`<br>`MediaTile.qml`<br>`Volume.qml`<br>`WifiTile.qml`<br>`BluetoothTile.qml`<br>`BellTile.qml`<br>`BatteryTile.qml`<br>`PowerTile.qml` | The sections, made from the parts above |
-| `Desktop.qml`<br>`Wifi.qml`<br>`Notices.qml`<br>`Media.qml` | Hyprland, Wi-Fi, notifications and players |
+| `Workspace.qml`<br>`Clock.qml`<br>`MediaTile.qml`<br>`NotesTile.qml`<br>`Volume.qml`<br>`WifiTile.qml`<br>`BluetoothTile.qml`<br>`BellTile.qml`<br>`BatteryTile.qml`<br>`PowerTile.qml` | The sections, made from the parts above |
+| `Desktop.qml`<br>`Wifi.qml`<br>`Notices.qml`<br>`Media.qml`<br>`Notes.qml` | Hyprland, Wi-Fi, notifications, players and your notes |
+| `NoteTile.qml` | One note on the wall |
 | `Audio.qml` | PipeWire |
 | `Weather.qml`<br>`WeatherTile.qml`<br>`DayTile.qml`<br>`Sky.qml` | The forecast, its section, one day, and the pixel sky |
 | `Vitals.qml`<br>`VitalsTile.qml`<br>`AppMap.qml`<br>`Tank.qml` | Performance readings, their section, the map of apps, and a meter |
