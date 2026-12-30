@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Quick checks for things that break without saying so. Run it with: python3 tests/checks.py
+It only needs Python. Nothing here touches your own settings, everything happens in a temporary home."""
+
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SIX = ["FF6B97", "FF8F4A", "FFD23F", "4FE0A0", "58B4FF", "B08CFF"]
+WHITE = ["#FFFFFF", "#FFFFFF", "#120C20", "#E3DDEF"]
+BLACK = ["#000000", "#000000", "#FFFFFF", "#3A2F56"]
+
+
+def read(name):
+    return (ROOT / name).read_text()
+
+
+class Settings(unittest.TestCase):
+    """A new setting has to go in five places in Prefs.qml. Miss one and it just doesn't save."""
+
+    prefs = read("Prefs.qml")
+    rows = re.findall(r'\{ page: "\w+", key: "(\w+)", name: "[^"]+", options: \[(.*)\] \}', prefs)
+
+    def test_every_row_is_wired_up(self):
+        self.assertGreater(len(self.rows), 10, "couldn't find the rows in Prefs.qml")
+        saved = re.search(r"function all\(\): var \{\s*return \{(.*?)\}", self.prefs, re.S).group(1)
+        saved = re.findall(r"\w+", saved)
+        usual = self.prefs[self.prefs.index("var usual:"):self.prefs.index("// smoke, glass, black or white")]
+        for key, _ in self.rows:
+            with self.subTest(setting=key):
+                self.assertRegex(self.prefs, rf"property (string|var) {key}:", "has no property")
+                self.assertIn(key, saved, "isn't in all(), so it won't be saved")
+                self.assertRegex(usual, rf"\b{key}:", "has nothing to start as")
+
+    def test_defaults_can_be_picked(self):
+        usual = dict(re.findall(r'^            (\w+): "(\w+)"', self.prefs, re.M))
+        for key, options in self.rows:
+            if key in usual:
+                with self.subTest(setting=key):
+                    self.assertIn(usual[key], re.findall(r'\["(\w+)"', options))
+
+
+class Icons(unittest.TestCase):
+    """An icon that isn't in Icon.qml shows up as nothing at all."""
+
+    def test_they_all_exist(self):
+        drawn = set(re.findall(r'^\s+"?([\w-]+)"?: \{ fill:', read("Icon.qml"), re.M))
+        self.assertGreater(len(drawn), 30, "couldn't find the icons in Icon.qml")
+        for file in ROOT.glob("*.qml"):
+            text = file.read_text()
+            used = re.findall(r'\bicon: "([\w-]+)"', text)
+            for block in re.findall(r"\bIcon \{([^{}]*)", text):
+                used += re.findall(r'\bname: "([\w-]+)"', block)
+            for name in used:
+                with self.subTest(file=file.name, icon=name):
+                    self.assertIn(name, drawn)
+
+
+class Themes(unittest.TestCase):
+    """Borders.qml fills in names other files have to have, and sed doesn't mind when they don't."""
+
+    borders = read("Borders.qml")
+
+    def test_every_look_has_a_background(self):
+        looks = re.search(r'key: "tiles".*?options: (\[\[.*?\]\])', read("Prefs.qml")).group(1)
+        skins = re.search(r"var skins: \(\{(.*?)\}\)", self.borders, re.S).group(1)
+        self.assertEqual(re.findall(r'\["(\w+)"', looks), re.findall(r"^\s+(\w+): \{", skins, re.M))
+
+    def test_discord_has_every_name(self):
+        theme = read("extras/discord/unfold.theme.css")
+        for name in ["pink", "orange", "yellow", "green", "blue", "violet", "tile", "solid", "paper", "lift", "deepen"]:
+            with self.subTest(name=name):
+                self.assertEqual(len(re.findall(rf"^\s+--unfold-{name}: [^;]*;", theme, re.M)), 1)
+        for name in re.findall(r"var\(--unfold-(\w+)\)", theme):
+            with self.subTest(uses=name):
+                self.assertIn(f"--unfold-{name}: ", theme)
+
+
+class Thunar(unittest.TestCase):
+    """Runs the real scripts, with a stand-in for gsettings that keeps its settings in files."""
+
+    def setUp(self):
+        self.home = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.home)
+        self.data = self.home / ".local/share"
+        self.config = self.home / ".config/gtk-3.0"
+        self.colours = self.home / ".local/state/unfold/gtk.css"
+        self.look = self.home / "look"
+        fake = self.home / "bin"
+        for folder in (fake, self.look, self.config):
+            folder.mkdir(parents=True)
+        (fake / "gsettings").write_text(
+            f'#!/bin/sh\ncase $1 in get) echo "\'$(cat "{self.look}/$3")\'" ;; set) echo "$4" > "{self.look}/$3" ;; esac\n')
+        # So this can't close your Thunar
+        for name in ("thunar", "fc-cache"):
+            (fake / name).write_text("#!/bin/sh\n")
+        for file in fake.iterdir():
+            file.chmod(0o755)
+        (self.look / "gtk-theme").write_text("Mine")
+        (self.look / "icon-theme").write_text("Papirus")
+        (self.config / "gtk.css").write_text('@import url("other.css");\nwindow { color: red; }\n')
+        theme = self.home / ".themes/Mine/gtk-3.0"
+        theme.mkdir(parents=True)
+        (theme / "gtk.css").write_text("")
+        self.env = {"HOME": str(self.home), "PATH": f"{fake}:{os.environ['PATH']}"}
+
+    def run_script(self, name, *words):
+        done = subprocess.run([ROOT / "extras/thunar" / name, *words], env=self.env, capture_output=True, text=True)
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+
+    def set_to(self, what):
+        return (self.look / what).read_text().strip()
+
+    def test_colours(self):
+        self.run_script("dress", *SIX, *WHITE)
+        made = self.colours.read_text()
+        self.assertIn("@define-color pink #FF6B97;", made)
+        self.assertIn("@define-color paper #120C20;", made)
+        # Just the six keeps the background it had
+        self.run_script("dress", *SIX[::-1])
+        made = self.colours.read_text()
+        self.assertIn("@define-color pink #B08CFF;", made)
+        self.assertIn("@define-color paper #120C20;", made)
+
+    def test_only_uses_colours_it_makes(self):
+        self.run_script("dress", *SIX)
+        css = read("extras/thunar/unfold.css")
+        made = re.findall(r"@define-color (\w+)", self.colours.read_text() + css)
+        used = set(re.findall(r"@(\w+)", re.sub(r"/\*.*?\*/", "", css, flags=re.S))) - {"define", "import"}
+        self.assertEqual(used - set(made), set())
+
+    def test_left_alone_if_you_have_not_set_it_up(self):
+        self.run_script("dress", *SIX, *WHITE)
+        self.assertEqual(self.set_to("gtk-theme"), "Mine")
+        self.assertFalse((self.data / "icons").exists())
+
+    def test_open_windows_update(self):
+        self.run_script("setup")
+        self.run_script("dress", *SIX, *BLACK)
+        before = self.set_to("gtk-theme")
+        self.run_script("dress", *SIX, *BLACK)
+        self.assertEqual(self.set_to("gtk-theme"), before, "changed for no reason")
+        # GTK only looks again if the name's different
+        self.run_script("dress", *SIX, *WHITE)
+        after = self.set_to("gtk-theme")
+        self.assertNotEqual(after, before)
+        self.assertEqual([one.name for one in (self.data / "themes").iterdir()], [after], "left old ones behind")
+        theme = (self.data / "themes" / after / "gtk-3.0/gtk.css").read_text()
+        self.assertIn("/.themes/Mine/gtk-3.0/gtk.css", theme, "lost the theme you had")
+        self.assertIn("@define-color tile #FFFFFF;", theme)
+
+    def test_icons_are_filled_in(self):
+        self.run_script("setup")
+        icons = list((self.data / "icons/unfold").rglob("*.svg"))
+        self.assertGreater(len(icons), 50)
+        for icon in icons:
+            self.assertNotIn("{", icon.read_text(), icon.name)
+
+    def test_undo_puts_everything_back(self):
+        before = (self.config / "gtk.css").read_text()
+        self.run_script("setup")
+        self.run_script("setup")
+        self.assertEqual((self.config / "gtk.css").read_text().count("unfold.css"), 1, "added itself twice")
+        self.run_script("setup", "undo")
+        self.assertEqual((self.config / "gtk.css").read_text(), before)
+        self.assertEqual((self.set_to("gtk-theme"), self.set_to("icon-theme")), ("Mine", "Papirus"))
+
+
+class Files(unittest.TestCase):
+    def test_scripts_make_sense(self):
+        for name in ("rescue", "extras/thunar/dress", "extras/thunar/setup"):
+            with self.subTest(file=name):
+                self.assertTrue(os.access(ROOT / name, os.X_OK), "can't be run")
+                done = subprocess.run(["sh", "-n", ROOT / name], capture_output=True, text=True)
+                self.assertEqual(done.stderr, "")
+        compile(read("extras/kitty/tab_bar.py"), "tab_bar.py", "exec")
+
+    @unittest.skipUnless(shutil.which("fish"), "needs fish")
+    def test_prompt_makes_sense(self):
+        done = subprocess.run(["fish", "--no-execute", ROOT / "extras/fish/fish_prompt.fish"], capture_output=True, text=True)
+        self.assertEqual(done.stderr, "")
+
+    @unittest.skipUnless((ROOT / ".git").exists(), "needs git")
+    def test_no_personal_wallpapers(self):
+        listed = subprocess.run(["git", "-C", ROOT, "ls-files", "-z", "Wallpaper"], capture_output=True, text=True, check=True).stdout
+        extra = {Path(name).name for name in listed.split("\0") if name}
+        extra -= {name + end for name in ("Autumn", "Dusk", "Morning", "Night") for end in (".png", " live.mp4")}
+        self.assertEqual(extra, set(), "these are only meant to be on your computer")
+
+    def test_guide_links_go_somewhere(self):
+        def headings(file):
+            text = re.sub(r"^```.*?^```", "", file.read_text(), flags=re.M | re.S)
+            return {re.sub(r"[^\w\- ]", "", line.lower()).strip().replace(" ", "-") for line in re.findall(r"^#+ (.+)$", text, re.M)}
+
+        for page in [ROOT / "README.md", *(ROOT / "guide").glob("*.md")]:
+            text = page.read_text()
+            for link in re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(r'(?:src|href|srcset)="([^"]+)"', text):
+                if re.match(r"\w+:", link):
+                    continue
+                where, _, heading = link.partition("#")
+                file = (page.parent / where.replace("%20", " ")).resolve() if where else page
+                with self.subTest(page=page.name, link=link):
+                    self.assertTrue(file.exists(), "nothing there")
+                    if heading and file.suffix == ".md":
+                        self.assertIn(heading, headings(file))
+
+
+if __name__ == "__main__":
+    unittest.main()
