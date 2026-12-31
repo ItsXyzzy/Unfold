@@ -2,6 +2,7 @@
 
 [Back to the front page](../README.md)
 
+- [The install script](#the-install-script)
 - [Start it with Hyprland](#start-it-with-hyprland)
 - [Keys](#keys)
 - [Optional packages](#optional-packages)
@@ -9,6 +10,26 @@
 - [Settings in Theme.qml](#settings-in-themeqml)
 - [Using it beside another shell](#using-it-beside-another-shell)
 - [What goes online](#what-goes-online)
+
+## The install script
+
+This does most of what's on this page, asking before each thing:
+
+```sh
+~/Github/unfold/install
+```
+
+- It adds one line to your Hyprland config, for a file of its own called `unfold.lua`, or `unfold.conf` in an older setup. The older one gets it starting and the keys, but not the [extras](#hyprland-extras).
+- It only takes keys you aren't using, and tells you which ones it left.
+- If Hyprland doesn't like what it added, it takes it straight back out.
+- If you already start unfold yourself, it leaves your Hyprland config alone.
+- It copies anything it changes first, with `.before-unfold` on the end.
+
+If you move the folder, run it again from the new place. Your settings start over when you do, because Quickshell keeps them by path. `install undo` puts it all back, apart from packages.
+
+On NixOS your config can't be changed from a script, so it'll tell you what's missing and you can add the rest from here.
+
+The rest of this page is how to do it by hand.
 
 ## Start it with Hyprland
 

@@ -13,19 +13,29 @@ Everything opens out of the tile it belongs to.
 
 ## Install
 
-You need [Hyprland](https://hypr.land), and [Quickshell](https://quickshell.org) 0.3 or newer. On Arch, that's `sudo pacman -S quickshell`.
+You need [Hyprland](https://hypr.land), and [Quickshell](https://quickshell.org) 0.3 or newer. On Arch, that's `sudo pacman -S quickshell`. Then get unfold:
 
 ```sh
 git clone https://github.com/ItsXyzzy/Unfold ~/Github/unfold
+```
+
+**Just to try it**, without changing anything:
+
+```sh
 qs -p ~/Github/unfold
 ```
 
 It runs beside the bar you already have, but covers your wallpaper with its own. Ctrl+C stops it and puts yours back.
 
-Like it? Two things to do next:
+**To keep it**, run the install script:
 
-1. Type `!wallpaper` in the launcher to pick one of the four it comes with. They all have a moving version, and you can add your own to the `Wallpaper` folder.
-2. [Start it with Hyprland and give it some keys](guide/setup.md).
+```sh
+~/Github/unfold/install
+```
+
+It starts unfold with Hyprland, gives it any keys you aren't using, and offers the extra packages and matching looks. It asks before each one, and `install undo` takes it all out again. Packages are only installed for you on Arch and anything based on it. To do it all by hand instead, follow [the setup guide](guide/setup.md).
+
+Then type `!wallpaper` in the launcher to pick one of the four it comes with. They all have a moving version, and you can add your own to the `Wallpaper` folder.
 
 > [!IMPORTANT]
 > The lock screen is on from the start. Before you use it, [try the practice lock](guide/lock-screen.md), which opens by itself after 30 seconds.
