@@ -1,7 +1,7 @@
 import QtQuick
 
 // The weather as a pattern: squares spreading out from the sun, bars drifting past, streaks falling.
-// Clear, night, some cloud, cloudy, fog, rain, snow or storm.
+// Clear, night, some cloud, cloudy, fog, rain, snow or storm. Some cloud and fog have a night one too.
 // The colours are fixed, not the theme's. Some themes have a green yellow, and the sun isn't green.
 Item {
     id: root
@@ -27,7 +27,7 @@ Item {
 
     Loader {
         anchors.fill: parent
-        sourceComponent: ({ sun: clear, night: night, partly: partly, fog: fog, rain: rain, snow: snow, storm: storm })[root.kind] ?? cloudy
+        sourceComponent: ({ sun: clear, night: night, partly: partly, partlyNight: partlyNight, fog: fog, fogNight: fogNight, rain: rain, snow: snow, storm: storm })[root.kind] ?? cloudy
     }
 
     // Squares inside squares, growing out from the middle for as long as you look
@@ -182,6 +182,92 @@ Item {
         }
     }
 
+    // The moon, and stars behind it
+    component Dark: Rings {
+        colors: ["#2B1B63", "#251757", "#1F134B", "#251757"]
+        core: "#FFF1B8"
+        time: 5500
+
+        // Stars, in three lots so they don't all blink at once
+        Repeater {
+            model: 3
+            Item {
+                id: stars
+                required property int index
+                z: 1
+                width: root.width
+                height: root.height
+                Repeater {
+                    model: {
+                        const roll = root.dice(5 + stars.index);
+                        return Array.from({ length: Math.ceil(root.width * root.height / 9000) + 2 }, () => [roll(), roll(), roll()]);
+                    }
+                    Rectangle {
+                        required property var modelData
+                        x: Math.round(modelData[0] * root.width)
+                        y: Math.round(modelData[1] * root.height)
+                        width: root.small ? 2 : modelData[2] > 0.7 ? 5 : 3
+                        height: width
+                        color: "#FFFFFF"
+                    }
+                }
+                SequentialAnimation on opacity {
+                    running: root.playing && root.visible
+                    loops: Animation.Infinite
+                    NumberAnimation { from: 1; to: 0.25; duration: 1500 + stars.index * 700; easing.type: Easing.InOutSine }
+                    NumberAnimation { from: 0.25; to: 1; duration: 1500 + stars.index * 700; easing.type: Easing.InOutSine }
+                }
+            }
+        }
+    }
+
+    // Clouds across the bottom half of the sun or moon, whichever way they've gone
+    component Across: Repeater {
+        id: across
+        property var colors: []
+        property real size
+        property real down
+        model: [[-0.95, 2.1, 0.5], [-0.8, 2.5, -0.45], [-0.45, 1.8, 0.4], [-0.6, 1.5, -0.35]]
+        Swaying {
+            required property int index
+            required property var modelData
+            z: 3
+            from: root.middle + modelData[0] * across.size
+            sway: modelData[2] * across.size
+            time: 7000 + index * 1700
+            y: across.down + index * height
+            width: modelData[1] * across.size
+            height: root.small ? 6 : 18
+            color: across.colors[index]
+        }
+    }
+
+    // Thin bars, drifting past each other
+    component Haze: Rectangle {
+        id: haze
+        property color light
+        property color dark
+        readonly property int rows: root.small ? 11 : 18
+        Repeater {
+            model: {
+                const roll = root.dice(9);
+                return Array.from({ length: haze.rows }, () => [roll(), roll(), roll()]);
+            }
+            Swaying {
+                required property int index
+                required property var modelData
+                readonly property bool pale: index % 2 === 0
+                from: pale ? -0.4 * root.width : (0.1 + 0.3 * modelData[0]) * root.width
+                sway: (pale ? 0.35 : -0.3) * root.width
+                time: 7000 + 7000 * modelData[1]
+                y: Math.round(index * root.height / haze.rows)
+                width: root.width * (pale ? 0.75 + 0.3 * modelData[0] : 1.4)
+                height: Math.max(2, Math.round(root.height / haze.rows * (0.35 + 0.4 * modelData[2])))
+                color: pale ? haze.light : haze.dark
+            }
+        }
+    }
+
     Component {
         id: clear
         Rings {
@@ -192,70 +278,27 @@ Item {
 
     Component {
         id: night
-        Rings {
-            colors: ["#2B1B63", "#251757", "#1F134B", "#251757"]
-            core: "#FFF1B8"
-            time: 5500
-
-            // Stars, in three lots so they don't all blink at once
-            Repeater {
-                model: 3
-                Item {
-                    id: stars
-                    required property int index
-                    z: 1
-                    width: root.width
-                    height: root.height
-                    Repeater {
-                        model: {
-                            const roll = root.dice(5 + stars.index);
-                            return Array.from({ length: Math.ceil(root.width * root.height / 9000) + 2 }, () => [roll(), roll(), roll()]);
-                        }
-                        Rectangle {
-                            required property var modelData
-                            x: Math.round(modelData[0] * root.width)
-                            y: Math.round(modelData[1] * root.height)
-                            width: root.small ? 2 : modelData[2] > 0.7 ? 5 : 3
-                            height: width
-                            color: "#FFFFFF"
-                        }
-                    }
-                    SequentialAnimation on opacity {
-                        running: root.playing && root.visible
-                        loops: Animation.Infinite
-                        NumberAnimation { from: 1; to: 0.25; duration: 1500 + stars.index * 700; easing.type: Easing.InOutSine }
-                        NumberAnimation { from: 0.25; to: 1; duration: 1500 + stars.index * 700; easing.type: Easing.InOutSine }
-                    }
-                }
-            }
-        }
+        Dark {}
     }
 
     Component {
         id: partly
         Rings {
-            id: behind
+            id: day
             colors: ["#58B4FF", "#6ABDFF", "#7CC6FF", "#6ABDFF"]
             core: "#FFD23F"
             size: root.small ? 24 : 76
             time: 3400
+            Across { size: day.size; down: day.down; colors: ["#FFFFFF", "#D5ECFF", "#FFFFFF", "#B4DDFF"] }
+        }
+    }
 
-            // Across the bottom half of the sun, whichever way they've gone
-            Repeater {
-                model: [["#FFFFFF", -0.95, 2.1, 0.5], ["#D5ECFF", -0.8, 2.5, -0.45], ["#FFFFFF", -0.45, 1.8, 0.4], ["#B4DDFF", -0.6, 1.5, -0.35]]
-                Swaying {
-                    required property int index
-                    required property var modelData
-                    z: 3
-                    from: root.middle + modelData[1] * behind.size
-                    sway: modelData[3] * behind.size
-                    time: 7000 + index * 1700
-                    y: behind.down + index * height
-                    width: modelData[2] * behind.size
-                    height: root.small ? 6 : 18
-                    color: modelData[0]
-                }
-            }
+    Component {
+        id: partlyNight
+        Dark {
+            id: late
+            size: root.small ? 24 : 76
+            Across { size: late.size; down: late.down; colors: ["#A79FDE", "#7E75BC", "#968DD0", "#5F559C"] }
         }
     }
 
@@ -288,29 +331,12 @@ Item {
 
     Component {
         id: fog
-        Rectangle {
-            id: haze
-            readonly property int rows: root.small ? 11 : 18
-            color: "#C9CDE2"
-            Repeater {
-                model: {
-                    const roll = root.dice(9);
-                    return Array.from({ length: haze.rows }, () => [roll(), roll(), roll()]);
-                }
-                Swaying {
-                    required property int index
-                    required property var modelData
-                    readonly property bool pale: index % 2 === 0
-                    from: pale ? -0.4 * root.width : (0.1 + 0.3 * modelData[0]) * root.width
-                    sway: (pale ? 0.35 : -0.3) * root.width
-                    time: 7000 + 7000 * modelData[1]
-                    y: Math.round(index * root.height / haze.rows)
-                    width: root.width * (pale ? 0.75 + 0.3 * modelData[0] : 1.4)
-                    height: Math.max(2, Math.round(root.height / haze.rows * (0.35 + 0.4 * modelData[2])))
-                    color: pale ? "#E9EBF5" : "#B3B8D4"
-                }
-            }
-        }
+        Haze { color: "#C9CDE2"; light: "#E9EBF5"; dark: "#B3B8D4" }
+    }
+
+    Component {
+        id: fogNight
+        Haze { color: "#37305F"; light: "#5A5288"; dark: "#292249" }
     }
 
     Component {
