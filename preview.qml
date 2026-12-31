@@ -7,7 +7,7 @@ import qs.parts
 // The lock screen in an ordinary window, to try it safely.
 // It checks your real password and fingerprint, but it can't lock anything. Close the window any time.
 //
-//     qs -p ~/Github/unfold/preview.qml
+//     qs -p ~/unfold/preview.qml
 ShellRoot {
     Component.onCompleted: Hues.wake()
 

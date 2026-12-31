@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gets you back in when the lock screen has crashed or frozen, without closing your apps.
 #
-#   Ctrl+Alt+F3, log in, then:   ~/Github/unfold/rescue
+#   Ctrl+Alt+F3, log in, then:   ~/unfold/rescue
 #
 # It starts unfold again with the practice lock, which opens with your password
 # or by itself after 30 seconds. Needs allow_session_lock_restore in Hyprland's config.

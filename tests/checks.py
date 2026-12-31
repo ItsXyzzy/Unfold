@@ -270,12 +270,138 @@ class Spotify(unittest.TestCase):
         self.assertEqual(done.stderr, "")
 
 
+class Setup(unittest.TestCase):
+    """Runs the setup script in a pretend home, with a pretend Hyprland, Quickshell and pacman."""
+
+    BINDS = "bind\n\tmodmask: 64\n\tsubmap: \n\tkey: V\n\tkeycode: 0\n\tcatchall: false\n\tdescription: \n\tdispatcher: exec\n\targ: pavucontrol\n\n"
+
+    def setUp(self):
+        self.home = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.home)
+        self.bin = self.home / "bin"
+        self.bin.mkdir()
+        self.hypr = self.home / ".config/hypr"
+        self.hypr.mkdir(parents=True)
+        for tool in "bash env awk cat chmod cmp cp cut dirname grep head id ln mkdir mv printf readlink rm sed sleep sort tail touch".split():
+            (self.bin / tool).symlink_to(shutil.which(tool))
+        self.fake("qs", 'case "$1" in --version) echo "Quickshell 0.3.0 (revision abc)";; ipc) [ -e ~/open ];; -d) touch ~/open;; kill) rm ~/open;; esac')
+        self.fake("hyprctl", f"case \"$1\" in binds) printf '{self.BINDS}';; configerrors) cat ~/errors 2>/dev/null;; esac")
+        self.fake("pacman", 'case "$1" in -T) shift; for p; do echo "$p"; done;; *) echo "$@" >> ~/pacman;; esac')
+        self.fake("sudo", '"$@"')
+        self.fake("pgrep", "exit 1")
+        self.fake("id", "echo 1000")
+
+    def fake(self, name, what):
+        file = self.bin / name
+        file.unlink(missing_ok=True)
+        file.write_text(f"#!/bin/bash\n{what}\n")
+        file.chmod(0o755)
+
+    def run_it(self, *words, answers="", fine=True):
+        done = subprocess.run([self.bin / "bash", ROOT / "setup", *words], input=answers, capture_output=True, text=True,
+            env={"HOME": str(self.home), "PATH": str(self.bin), "WAYLAND_DISPLAY": "wayland-1"})
+        self.assertEqual(done.stderr, "")
+        if fine:
+            self.assertEqual(done.returncode, 0, done.stdout)
+        return done.stdout
+
+    def everything(self):
+        return {str(f.relative_to(self.home)): f.read_text() for f in self.home.rglob("*") if f.is_file() and self.bin not in f.parents}
+
+    def test_no_to_everything_changes_nothing(self):
+        (self.hypr / "hyprland.lua").write_text("-- mine\n")
+        before = self.everything()
+        self.run_it(answers="")
+        self.assertEqual(self.everything(), before)
+
+    def test_lua(self):
+        # Doesn't end in a new line, on purpose
+        (self.hypr / "hyprland.lua").write_text('require("mine")')
+        said = self.run_it(answers="n\n" + "y\n" * 9)
+        self.assertEqual((self.hypr / "hyprland.lua").read_text(), 'require("mine")\n-- unfold, the bar\nrequire("unfold")\n')
+        self.assertEqual((self.hypr / "hyprland.lua.before-unfold").read_text(), 'require("mine")')
+        own = (self.hypr / "unfold.lua").read_text()
+        self.assertIn(f"qs -p '{ROOT}'\")", own)
+        self.assertIn('hl.bind("SUPER + Tab"', own)
+        self.assertIn("Super + V is already doing something", said)
+        self.assertNotIn("launcher clipboard", own)
+        self.assertTrue((self.home / "open").exists(), "it wasn't opened")
+
+        # Again, nothing should be there twice
+        self.run_it(answers="n\n" + "y\n" * 9)
+        self.assertEqual((self.hypr / "hyprland.lua").read_text().count("unfold"), 2)
+        self.assertEqual((self.hypr / "unfold.lua").read_text(), own)
+
+        if lua := shutil.which("lua") or shutil.which("lua5.4"):
+            pretend = """local any = setmetatable({}, { __index = function(t) return t end, __call = function() end }); hl = any; dofile(arg[1])"""
+            (self.home / "try.lua").write_text(pretend)
+            done = subprocess.run([lua, self.home / "try.lua", self.hypr / "unfold.lua"], capture_output=True, text=True)
+            self.assertEqual(done.stderr, "")
+
+    def test_older_config(self):
+        (self.hypr / "hyprland.conf").write_text("# mine\n")
+        self.run_it(answers="n\n" + "y\n" * 9)
+        self.assertEqual((self.hypr / "hyprland.conf").read_text(), f"# mine\n# unfold, the bar\nsource = {self.hypr}/unfold.conf\n")
+        own = (self.hypr / "unfold.conf").read_text()
+        self.assertIn(f"exec-once = qs -p '{ROOT}'\n", own)
+        self.assertIn(f"bindr = SUPER, SUPER_L, exec, qs -p '{ROOT}' ipc call launcher toggle\n", own)
+
+    def test_leaves_it_alone_if_you_have_done_it_yourself(self):
+        (self.hypr / "hyprland.lua").write_text('hl.exec_cmd("env UNFOLD_NAME=Sam qs -p ~/unfold")\n')
+        self.assertIn("already starts with Hyprland", self.run_it(answers="n\n" + "y\n" * 9))
+        self.assertFalse((self.hypr / "unfold.lua").exists())
+
+    def test_takes_it_back_out_if_hyprland_complains(self):
+        (self.hypr / "hyprland.lua").write_text("-- mine\n")
+        self.fake("hyprctl", """case "$1" in configerrors) echo "old problem"; [ -e ~/.config/hypr/unfold.lua ] && echo "new problem";; esac; true""")
+        said = self.run_it(answers="n\n" + "y\n" * 9)
+        self.assertIn("new problem", said)
+        self.assertNotIn("old problem", said)
+        self.assertEqual((self.hypr / "hyprland.lua").read_text(), "-- mine\n")
+        self.assertFalse((self.hypr / "unfold.lua").exists())
+
+    def test_spots_other_shells(self):
+        self.fake("pgrep", 'case "$*" in *waybar) ;; *-a*) echo "123 qs -c noctalia-shell";; *) exit 1;; esac')
+        self.assertIn("got waybar, Noctalia running", self.run_it())
+
+    def test_packages(self):
+        self.run_it(answers="2, 8\n")
+        self.assertEqual((self.home / "pacman").read_text(), "-S --needed cava grim wl-clipboard\n")
+
+    def test_stops_without_quickshell(self):
+        (self.bin / "qs").unlink()
+        self.assertIn("quickshell.org", self.run_it(fine=False))
+        self.fake("qs", "echo Quickshell 0.2.1")
+        self.assertIn("too old", self.run_it(fine=False))
+
+    def test_undo_puts_everything_back(self):
+        for app in ("kitty", "fish", "fastfetch"):
+            self.fake(app, "")
+        mine = {".config/hypr/hyprland.lua": "-- mine\n", ".config/kitty/kitty.conf": "font_size 12\n",
+            ".config/fish/functions/fish_prompt.fish": "# mine\n", ".config/fastfetch/config.jsonc": "{}\n"}
+        for name, text in mine.items():
+            (self.home / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.home / name).write_text(text)
+        self.run_it(answers="n\n" + "y\n" * 9)
+        for name, text in mine.items():
+            with self.subTest(file=name):
+                self.assertNotEqual((self.home / name).read_text(), text, "it wasn't changed in the first place")
+        self.run_it("undo", answers="y\n")
+        after = self.everything()
+        for name, text in mine.items():
+            with self.subTest(file=name):
+                self.assertEqual(after[name], text)
+        self.assertNotIn(".config/hypr/unfold.lua", after)
+        self.assertFalse((self.home / "open").exists(), "it's still open")
+
+
 class Files(unittest.TestCase):
     def test_scripts_make_sense(self):
-        for name in ("rescue", "extras/thunar/dress", "extras/thunar/setup", "extras/spotify/dress", "extras/spotify/setup"):
+        for name in ("rescue", "setup", "extras/thunar/dress", "extras/thunar/setup", "extras/spotify/dress", "extras/spotify/setup"):
             with self.subTest(file=name):
                 self.assertTrue(os.access(ROOT / name, os.X_OK), "can't be run")
-                done = subprocess.run(["sh", "-n", ROOT / name], capture_output=True, text=True)
+                shell = "bash" if "bash" in read(name).split("\n")[0] else "sh"
+                done = subprocess.run([shell, "-n", ROOT / name], capture_output=True, text=True)
                 self.assertEqual(done.stderr, "")
         compile(read("extras/kitty/tab_bar.py"), "tab_bar.py", "exec")
 

@@ -54,7 +54,7 @@ Singleton {
     readonly property real tint: 0.45
 
     // Pick one: chivo, barlow, archivo, schibsted, saira, chakra
-    // Or try one without editing: UNFOLD_FONT=barlow qs -p ~/Github/unfold
+    // Or try one without editing: UNFOLD_FONT=barlow qs -p ~/unfold
     readonly property string fontChoice: Quickshell.env("UNFOLD_FONT") || "barlow"
     readonly property var fonts: ({
             chivo: ["ChivoMono.ttf"],

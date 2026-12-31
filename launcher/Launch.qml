@@ -14,7 +14,7 @@ import qs.services
 Singleton {
     id: root
 
-    // qs -p ~/Github/unfold ipc call launcher toggle
+    // qs -p ~/unfold ipc call launcher toggle
     signal toggled
     // What to go straight to once it's open: "clips", "settings", "looks", or nothing
     property string wants: ""

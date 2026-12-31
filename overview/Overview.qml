@@ -25,7 +25,7 @@ Singleton {
         amount = 0;
     }
 
-    // qs -p ~/Github/unfold ipc call overview toggle
+    // qs -p ~/unfold ipc call overview toggle
     IpcHandler {
         target: "overview"
         function toggle(): void {

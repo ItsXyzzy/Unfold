@@ -16,16 +16,32 @@ Everything opens out of the tile it belongs to.
 You need [Hyprland](https://hypr.land), and [Quickshell](https://quickshell.org) 0.3 or newer. On Arch, that's `sudo pacman -S quickshell`.
 
 ```sh
-git clone https://github.com/ItsXyzzy/Unfold ~/Github/unfold
-qs -p ~/Github/unfold
+git clone https://github.com/ItsXyzzy/Unfold ~/unfold
 ```
 
-It runs beside the bar you already have, but covers your wallpaper with its own. Ctrl+C stops it and puts yours back.
+**To try it**, just run it. Ctrl+C stops it.
 
-Like it? Two things to do next:
+```sh
+qs -p ~/unfold
+```
 
-1. Type `!wallpaper` in the launcher to pick one of the four it comes with. They all have a moving version, and you can add your own to the `Wallpaper` folder.
-2. [Start it with Hyprland and give it some keys](guide/setup.md).
+It runs beside the bar you already have, but covers your wallpaper with its own until you stop it.
+
+**To keep it**, run the setup script:
+
+```sh
+~/unfold/setup
+```
+
+It asks before each thing it does:
+
+- Installs any extra packages you want. This part's only for Arch and anything based on it
+- Starts unfold with Hyprland, and gives it any keys you aren't already using
+- Matches kitty, fish, fastfetch, Thunar and Spotify, if you have them
+
+To take it all out again, run `~/unfold/setup undo`. To update, run `git -C ~/unfold pull`, then log out and back in. If you'd rather do it by hand, follow [the setup guide](guide/setup.md).
+
+Then type `!wallpaper` in the launcher to pick one of the four it comes with. They all have a moving version, and you can add your own to the `Wallpaper` folder.
 
 > [!IMPORTANT]
 > The lock screen is on from the start. Before you use it, [try the practice lock](guide/lock-screen.md), which opens by itself after 30 seconds.

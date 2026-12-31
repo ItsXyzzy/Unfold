@@ -148,7 +148,7 @@ Singleton {
     }
     Component.onCompleted: chosen = store.text().trim()
 
-    // qs -p ~/Github/unfold ipc call wallpaper next
+    // qs -p ~/unfold ipc call wallpaper next
     IpcHandler {
         target: "wallpaper"
         function next(): void {
