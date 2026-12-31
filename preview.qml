@@ -1,5 +1,8 @@
 import Quickshell
 import QtQuick
+import qs.core
+import qs.lock
+import qs.parts
 
 // The lock screen in an ordinary window, to try it safely.
 // It checks your real password and fingerprint, but it can't lock anything. Close the window any time.

@@ -16,7 +16,7 @@ Then the real thing. With the bar running, this really locks, then opens by itse
 qs -p ~/Github/unfold ipc call lock practice
 ```
 
-The Lock and Sleep buttons use the real one, without the 30 seconds. To leave locking to another shell, set `lock` to `false` in `Theme.qml`.
+The Lock and Sleep buttons use the real one, without the 30 seconds. To leave locking to another shell, set `lock` to `false` in `core/Theme.qml`.
 
 ## If you get stuck
 

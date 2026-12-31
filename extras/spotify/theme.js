@@ -1,5 +1,5 @@
 // unfold for Spotify. The colours, your wallpaper, and the parts that move.
-// It reads two files unfold puts next to Spotify's own, and what's playing. It never goes online.
+// It reads two files unfold puts next to Spotify's own, and what's playing. The only thing it loads is covers, from Spotify.
 // Each part starts by itself, so if an update to Spotify breaks one, the rest carry on.
 (async function unfold() {
   const root = document.documentElement;
