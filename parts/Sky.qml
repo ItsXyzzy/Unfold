@@ -1,303 +1,398 @@
 import QtQuick
 import qs.core
 
-// A small pixel sky: sun, night, partly, cloud, fog, rain, snow or storm.
+// The weather as a pattern: squares spreading out from the sun, bars drifting past, streaks falling.
+// Clear, night, some cloud, cloudy, fog, rain, snow or storm.
 Item {
     id: root
 
     property string kind: "cloud"
     property bool playing: true
-    readonly property int px: 8
-    readonly property int across: Math.ceil(width / px)
-    readonly property int down: Math.ceil(height / px)
+    // Where the sun or moon goes, from the left
+    property real middle: width * 0.72
 
-    readonly property var shades: ({
-            sun: ["#2F7FE0", "#58B4FF", "#8FD0FF", "#FFE79A"],
-            partly: ["#2F7FE0", "#58B4FF", "#8FD0FF", "#D3ECFF"],
-            cloud: ["#5B5A9E", "#7C7FBF", "#A3A9DA", "#C9CDEE"],
-            fog: ["#7C7FA8", "#9A9EC2", "#B9BDD8", "#D9DCEC"],
-            rain: ["#2A2560", "#3F3C8A", "#5557AA", "#7579C4"],
-            snow: ["#6E78B8", "#939DD3", "#BCC5EA", "#E4E9FA"],
-            storm: ["#1A1238", "#2C1F5C", "#46307F", "#6A4499"],
-            night: ["#120C20", "#1D1440", "#2F1F66", "#4B2F8C"]
-        })
-
-    // The same sky every time, so it doesn't jump about
-    function dice(seed: int): var {
-        let n = seed;
-        return below => {
-            n = (n * 1103515245 + 12345) % 2147483648;
-            return Math.floor(n / 65536) % below;
-        };
-    }
-    function scatter(seed: int, count: int): var {
-        const roll = dice(seed);
-        return Array.from({ length: count }, () => [roll(Math.max(1, across)), roll(Math.max(1, down))]);
-    }
+    // The one on a day is shorter, so everything on it is too
+    readonly property bool small: height < 100
 
     clip: true
 
-    Canvas {
-        id: canvas
+    // The same numbers every time, so it doesn't jump about. Each is 0 to 1.
+    function dice(seed: int): var {
+        let n = seed * 7919 + 13;
+        return () => {
+            n = (n * 1103515245 + 12345) % 2147483648;
+            return Math.floor(n / 65536) / 32768;
+        };
+    }
+
+    Loader {
         anchors.fill: parent
-        onWidthChanged: requestPaint()
-        onHeightChanged: requestPaint()
-        Connections {
-            target: root
-            function onKindChanged(): void { canvas.requestPaint(); }
-        }
-        onPaint: {
-            const c = getContext("2d");
-            const colors = root.shades[root.kind] ?? root.shades.cloud;
-            const p = root.px;
-            const bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
-            for (let y = 0; y < root.down; y++) {
-                const v = (y + 0.5) / root.down * (colors.length - 1);
-                const band = Math.min(colors.length - 2, Math.floor(v));
-                c.fillStyle = colors[band];
-                c.fillRect(0, y * p, root.across * p, p);
-                c.fillStyle = colors[band + 1];
-                for (let x = 0; x < root.across; x++) {
-                    if (v - band > (bayer[y % 4][x % 4] + 0.5) / 16)
-                        c.fillRect(x * p, y * p, p, p);
-                }
-            }
-        }
+        sourceComponent: ({ sun: clear, night: night, partly: partly, fog: fog, rain: rain, snow: snow, storm: storm })[root.kind] ?? cloudy
     }
 
-    component Pixel: Rectangle {
-        required property var modelData
-        x: modelData[0] * root.px
-        y: modelData[1] * root.px
-        width: (modelData[2] ?? 1) * root.px
-        height: (modelData[3] ?? 1) * root.px
-    }
+    // Squares inside squares, growing out from the middle for as long as you look
+    component Rings: Item {
+        id: rings
+        property var colors: []
+        // How long each takes to become the next one out
+        property int time: 3000
+        property color core
+        property real size: root.small ? 20 : 60
 
-    // Stars
-    Repeater {
-        model: root.kind === "night" ? 3 : 0
-        Item {
-            id: stars
-            required property int index
-            Repeater {
-                model: root.scatter(7 + stars.index * 5, Math.max(2, Math.round(root.across / 7)))
-                Pixel {
-                    color: Theme.white
-                    opacity: 0.8
-                    visible: modelData[1] < root.down * 0.65
-                }
-            }
-            SequentialAnimation on opacity {
-                running: root.playing && root.visible
-                loops: Animation.Infinite
-                PauseAnimation { duration: 1700 + stars.index * 900 }
-                PropertyAction { value: 0.25 }
-                PauseAnimation { duration: 260 }
-                PropertyAction { value: 1 }
-            }
-        }
-    }
-
-    // Sun or moon
-    Item {
-        id: disc
-        readonly property int u: Math.max(1, Math.floor(root.across / 20))
-        visible: ["sun", "partly", "night"].includes(root.kind)
-        x: Math.floor(root.across * 0.64) * root.px
-        y: Math.max(1, Math.floor(root.down * 0.17)) * root.px
-
-        Repeater {
-            model: root.kind === "night" ? [[0, 0, 2, 4], [0, 2, 4, 2]] : [[0, 0, 5, 5], [1, -1, 3, 7], [-1, 1, 7, 3]]
-            Pixel {
-                x: modelData[0] * root.px * disc.u
-                y: modelData[1] * root.px * disc.u
-                width: modelData[2] * root.px * disc.u
-                height: modelData[3] * root.px * disc.u
-                color: root.kind === "night" ? "#FFF1B8" : Theme.yellow
-            }
-        }
-        Item {
-            id: rays
-            property bool turned: false
-            visible: root.kind === "sun"
-            Timer {
-                running: root.playing && rays.visible
-                interval: 1100
-                repeat: true
-                onTriggered: rays.turned = !rays.turned
-            }
-            Repeater {
-                model: rays.turned ? [[-2, -2], [6, -2], [-2, 6], [6, 6]] : [[2, -3], [2, 7], [-3, 2], [7, 2]]
-                Rectangle {
-                    required property var modelData
-                    x: modelData[0] * root.px * disc.u
-                    y: modelData[1] * root.px * disc.u
-                    width: root.px * disc.u
-                    height: width
-                    color: "#FFF1B8"
-                }
-            }
-        }
-    }
-
-    // Hills
-    Repeater {
-        model: {
-            const roll = root.dice(29);
-            const bars = [];
-            const [back, front] = ({ snow: ["#8E97CC", "#FFFFFF"], sun: ["#2E9E78", "#1F6E5E"], partly: ["#2E9E78", "#1F6E5E"] })[root.kind] ?? ["#3A2380", "#1C1236"];
-            let far = Math.round(root.down * 0.8);
-            let near = Math.round(root.down * 0.89);
-            for (let x = 0; x < root.across; x += 2) {
-                far = Math.max(Math.round(root.down * 0.72), Math.min(Math.round(root.down * 0.86), far + roll(3) - 1));
-                near = Math.max(Math.round(root.down * 0.84), Math.min(root.down - 1, near + roll(3) - 1));
-                bars.push([x, far, 2, root.down - far, back], [x, near, 2, root.down - near, front]);
-            }
-            return bars;
-        }
-        Pixel {
-            color: modelData[4]
-            z: modelData[1] > root.down * 0.835 ? 1 : 0
-        }
-    }
-
-    // Clouds
-    Item {
-        id: clouds
-        property int step: 0
-        readonly property int s: root.across >= 36 ? 2 : 1
-        readonly property var tones: ({ partly: ["#E8F4FF", "#FFFFFF"], cloud: ["#DDE0F6", "#FFFFFF"], rain: ["#8C90D2", "#B4B8E8"], snow: ["#D5DBF5", "#FFFFFF"], storm: ["#4B3A7E", "#6E5AA6"] })[root.kind] ?? null
-        visible: tones !== null
-        x: step * root.px
-        z: 2
-
-        Timer {
-            property int way: 1
-            running: root.playing && clouds.visible
-            interval: 2600
-            repeat: true
-            onTriggered: {
-                clouds.step += way;
-                if (clouds.step >= 3 || clouds.step <= 0)
-                    way = -way;
-            }
-        }
-        Repeater {
-            model: {
-                const puff = (x, y, tone) => [[2, 0, 4, 1], [1, 1, 8, 1], [0, 2, 11, 2]].map(r => [x + r[0] * clouds.s, y + r[1] * clouds.s, r[2] * clouds.s, r[3] * clouds.s, tone]);
-                const low = puff(Math.floor(root.across * 0.06), Math.round(root.down * 0.22), 1);
-                return root.kind === "partly" ? low : [...puff(Math.floor(root.across * 0.46), Math.round(root.down * 0.1), 0), ...low];
-            }
-            Pixel { color: clouds.tones?.[modelData[4]] ?? "transparent" }
-        }
-    }
-
-    // Fog rolls past in bands
-    Repeater {
-        model: root.kind === "fog" ? 5 : 0
-        Rectangle {
-            id: bank
-            required property int index
-            property int step: 0
-            x: (((step + index * 11) % (root.across + 16)) - 16) * root.px
-            y: Math.round(root.down * (0.15 + index * 0.16)) * root.px
-            z: 2
-            width: (12 + index % 3 * 5) * root.px
-            height: root.px * 2
-            color: Theme.white
-            opacity: 0.45
-            Timer {
-                running: root.playing && root.visible
-                interval: 420 + bank.index * 90
-                repeat: true
-                onTriggered: bank.step++
-            }
-        }
-    }
-
-    // Rain and snow fall one square at a time. Two copies, so the loop has no seam.
-    component Falling: Item {
-        id: falling
-        property int seed: 1
-        property real density: 20
-        property int tall: 1
-        property int time: 1300
-        property color tint: "#9AD3FF"
+        readonly property int gap: root.small ? 12 : 26
+        readonly property real down: root.small ? height / 2 : height * 0.4
         property real t: 0
+        readonly property int turns: Math.floor(t)
 
-        z: 3
-        width: root.width
-        height: root.height
-        y: Math.floor(t) * root.px - height
+        anchors.fill: parent
 
         NumberAnimation on t {
             running: root.playing && root.visible
             from: 0
-            to: root.down
-            duration: falling.time
+            to: rings.colors.length
+            duration: rings.time * rings.colors.length
             loops: Animation.Infinite
         }
         Repeater {
-            model: root.scatter(falling.seed, Math.round(falling.density * root.across * root.down / 1000) + 3)
+            model: Math.ceil(Math.max(rings.width, rings.height) / rings.gap) + 1
+            Rectangle {
+                required property int index
+                // The furthest out goes underneath
+                readonly property int far: Math.ceil(Math.max(rings.width, rings.height) / rings.gap) - index
+                readonly property real reach: (far + rings.t - rings.turns) * rings.gap
+                x: root.middle - reach
+                y: rings.down - reach
+                width: reach * 2
+                height: reach * 2
+                color: rings.colors[(far - rings.turns + rings.colors.length) % rings.colors.length]
+            }
+        }
+        Rectangle {
+            x: root.middle - width / 2
+            y: rings.down - height / 2
+            z: 2
+            width: rings.size
+            height: rings.size
+            color: rings.core
+        }
+    }
+
+    // Long things going down, some faster than others. Each is drawn twice, so there's never a gap.
+    component Falling: Item {
+        id: falling
+        property int seed: 1
+        property var colors: []
+        // How tall they are, out of the whole tile
+        property real least: 0.1
+        property real most: 0.3
+        property int wide: lane
+        property int time: 2000
+
+        readonly property int lane: root.small ? 5 : 10
+        readonly property real loop: height * (1 + most)
+
+        anchors.fill: parent
+
+        Repeater {
+            model: 3
             Item {
-                required property var modelData
-                Rectangle {
-                    x: modelData[0] * root.px
-                    y: modelData[1] * root.px
-                    width: root.px
-                    height: root.px * falling.tall
-                    color: falling.tint
+                id: group
+                required property int index
+                property real t: 0
+                y: t * falling.loop - falling.loop - falling.height * falling.most
+
+                NumberAnimation on t {
+                    running: root.playing && root.visible
+                    from: 0
+                    to: 1
+                    duration: falling.time * (1 + group.index * 0.35)
+                    loops: Animation.Infinite
                 }
-                Rectangle {
-                    x: modelData[0] * root.px
-                    y: (modelData[1] + root.down) * root.px
-                    width: root.px
-                    height: root.px * falling.tall
-                    color: falling.tint
+                Repeater {
+                    model: {
+                        const roll = root.dice(falling.seed + group.index);
+                        const lanes = Math.ceil(falling.width / falling.lane);
+                        const all = [];
+                        for (let i = 0; i < lanes; i++) {
+                            const [at, tall] = [roll(), roll()];
+                            // Every lane goes to one of the three
+                            if (Math.floor(root.dice(falling.seed * 31 + i)() * 3) === group.index)
+                                all.push([i, at, falling.least + (falling.most - falling.least) * tall]);
+                        }
+                        return [...all, ...all.map(one => [one[0], one[1] + 1, one[2]])];
+                    }
+                    Rectangle {
+                        required property var modelData
+                        x: modelData[0] * falling.lane + Math.floor((falling.lane - width) / 2)
+                        y: modelData[1] * falling.loop
+                        width: falling.wide
+                        height: modelData[2] * falling.height
+                        color: falling.colors[modelData[0] % falling.colors.length]
+                    }
                 }
             }
         }
     }
-    Loader {
-        active: root.kind === "rain" || root.kind === "storm"
-        z: 3
-        sourceComponent: Item {
-            Falling { seed: 3; density: 20; time: root.kind === "storm" ? 1000 : 2200; tint: "#58B4FF"; opacity: 0.8 }
-            Falling { seed: 11; density: 20; tall: 2; time: root.kind === "storm" ? 750 : 1300 }
+
+    // One bar crossing, then coming round again
+    component Passing: Item {
+        id: passing
+        property color tint
+        property real long: 100
+        property real start: 0
+        property int time: 30000
+        property bool back: false
+        property real t: 0
+        readonly property real loop: root.width + long
+
+        NumberAnimation on t {
+            running: root.playing && root.visible
+            from: 0
+            to: 1
+            duration: passing.time
+            loops: Animation.Infinite
         }
-    }
-    Loader {
-        active: root.kind === "snow"
-        z: 3
-        sourceComponent: Item {
-            Falling { seed: 3; density: 22; time: 7000; tint: "#FFFFFF" }
-            Falling { seed: 11; density: 12; time: 11000; tint: "#FFFFFF"; opacity: 0.7 }
+        Repeater {
+            model: 2
+            Rectangle {
+                required property int index
+                readonly property real gone: passing.start + (passing.back ? 1 - passing.t : passing.t) - index
+                x: gone * passing.loop - passing.long
+                width: passing.long
+                height: passing.height
+                color: passing.tint
+            }
         }
     }
 
-    // Lightning
-    Item {
-        id: bolt
-        opacity: 0
-        visible: root.kind === "storm"
-        z: 4
-        x: Math.floor(root.across * 0.55) * root.px
-        y: Math.round(root.down * 0.34) * root.px
-        Repeater {
-            model: [[2, 0], [1, 2], [0, 4], [2, 5], [1, 7], [0, 9]]
-            Pixel { width: 2 * root.px; height: 3 * root.px; color: Theme.yellow }
-        }
-        SequentialAnimation on opacity {
-            running: root.playing && bolt.visible
+    // One that only goes a little way, and comes back
+    component Swaying: Rectangle {
+        id: swaying
+        property real from: 0
+        property real sway: 20
+        property int time: 9000
+        property real t: 0
+        x: from + sway * t
+
+        SequentialAnimation on t {
+            running: root.playing && root.visible
             loops: Animation.Infinite
-            PauseAnimation { duration: 3800 }
-            PropertyAction { value: 1 }
-            PauseAnimation { duration: 90 }
-            PropertyAction { value: 0 }
-            PauseAnimation { duration: 80 }
-            PropertyAction { value: 1 }
-            PauseAnimation { duration: 140 }
-            PropertyAction { value: 0 }
+            NumberAnimation { from: 0; to: 1; duration: swaying.time; easing.type: Easing.InOutSine }
+            NumberAnimation { from: 1; to: 0; duration: swaying.time; easing.type: Easing.InOutSine }
+        }
+    }
+
+    Component {
+        id: clear
+        Rings {
+            colors: ["#FFD23F", "#FFC234", "#FFB13A", "#FFA043", "#FF8F4A", "#FFA043", "#FFB13A", "#FFC234"]
+            core: Theme.white
+        }
+    }
+
+    Component {
+        id: night
+        Rings {
+            colors: ["#2B1B63", "#251757", "#1F134B", "#251757"]
+            core: "#FFF1B8"
+            time: 5500
+
+            // Stars, in three lots so they don't all blink at once
+            Repeater {
+                model: 3
+                Item {
+                    id: stars
+                    required property int index
+                    z: 1
+                    width: root.width
+                    height: root.height
+                    Repeater {
+                        model: {
+                            const roll = root.dice(5 + stars.index);
+                            return Array.from({ length: Math.ceil(root.width * root.height / 9000) + 2 }, () => [roll(), roll(), roll()]);
+                        }
+                        Rectangle {
+                            required property var modelData
+                            x: Math.round(modelData[0] * root.width)
+                            y: Math.round(modelData[1] * root.height)
+                            width: root.small ? 2 : modelData[2] > 0.7 ? 5 : 3
+                            height: width
+                            color: Theme.white
+                        }
+                    }
+                    SequentialAnimation on opacity {
+                        running: root.playing && root.visible
+                        loops: Animation.Infinite
+                        NumberAnimation { from: 1; to: 0.25; duration: 1500 + stars.index * 700; easing.type: Easing.InOutSine }
+                        NumberAnimation { from: 0.25; to: 1; duration: 1500 + stars.index * 700; easing.type: Easing.InOutSine }
+                    }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: partly
+        Rings {
+            id: behind
+            colors: ["#58B4FF", "#6ABDFF", "#7CC6FF", "#6ABDFF"]
+            core: Theme.yellow
+            size: root.small ? 24 : 76
+            time: 3400
+
+            // Across the bottom half of the sun, whichever way they've gone
+            Repeater {
+                model: [["#FFFFFF", -0.95, 2.1, 0.5], ["#D5ECFF", -0.8, 2.5, -0.45], ["#FFFFFF", -0.45, 1.8, 0.4], ["#B4DDFF", -0.6, 1.5, -0.35]]
+                Swaying {
+                    required property int index
+                    required property var modelData
+                    z: 3
+                    from: root.middle + modelData[1] * behind.size
+                    sway: modelData[3] * behind.size
+                    time: 7000 + index * 1700
+                    y: behind.down + index * height
+                    width: modelData[2] * behind.size
+                    height: root.small ? 6 : 18
+                    color: modelData[0]
+                }
+            }
+        }
+    }
+
+    Component {
+        id: cloudy
+        Rectangle {
+            id: overcast
+            readonly property int rows: root.small ? 7 : 9
+            color: "#B08CFF"
+            Repeater {
+                model: {
+                    const roll = root.dice(4);
+                    return Array.from({ length: overcast.rows }, () => [roll(), roll(), roll()]);
+                }
+                Passing {
+                    required property int index
+                    required property var modelData
+                    // Whole pixels, so there's no line between them
+                    y: Math.round(index * root.height / overcast.rows)
+                    height: Math.round((index + 1) * root.height / overcast.rows) - y
+                    tint: ["#C6ABFF", "#9C78F0", "#DCCBFF", "#8A66E0", "#FFFFFF"][index % 5]
+                    long: root.width * (0.45 + 0.45 * modelData[0])
+                    start: modelData[1]
+                    time: 26000 + 26000 * modelData[2]
+                    back: index % 2 === 1
+                }
+            }
+        }
+    }
+
+    Component {
+        id: fog
+        Rectangle {
+            id: haze
+            readonly property int rows: root.small ? 11 : 18
+            color: "#C9CDE2"
+            Repeater {
+                model: {
+                    const roll = root.dice(9);
+                    return Array.from({ length: haze.rows }, () => [roll(), roll(), roll()]);
+                }
+                Swaying {
+                    required property int index
+                    required property var modelData
+                    readonly property bool pale: index % 2 === 0
+                    from: pale ? -0.4 * root.width : (0.1 + 0.3 * modelData[0]) * root.width
+                    sway: (pale ? 0.35 : -0.3) * root.width
+                    time: 7000 + 7000 * modelData[1]
+                    y: Math.round(index * root.height / haze.rows)
+                    width: root.width * (pale ? 0.75 + 0.3 * modelData[0] : 1.4)
+                    height: Math.max(2, Math.round(root.height / haze.rows * (0.35 + 0.4 * modelData[2])))
+                    color: pale ? "#E9EBF5" : "#B3B8D4"
+                }
+            }
+        }
+    }
+
+    Component {
+        id: rain
+        Rectangle {
+            color: "#2F6FD6"
+            Falling { seed: 3; least: 0.3; most: 0.8; time: 4200; colors: ["#58B4FF", "#4590EA", "#1F55B8"] }
+            Falling { seed: 23; least: 0.08; most: 0.25; time: 1500; wide: root.small ? 2 : 4; colors: ["#FFFFFF", "#BFE2FF", "#9AD3FF"] }
+        }
+    }
+
+    // Three lots of squares, the bigger ones nearer and faster
+    Component {
+        id: snow
+        Rectangle {
+            id: snowing
+            color: "#A9C4FF"
+            Repeater {
+                model: 3
+                Item {
+                    id: flakes
+                    required property int index
+                    readonly property int size: (root.small ? [3, 4, 6] : [5, 8, 12])[index]
+                    readonly property real loop: root.height + size * 2
+                    property real t: 0
+                    y: (t - 1) * loop - size
+                    NumberAnimation on t {
+                        running: root.playing && root.visible
+                        from: 0
+                        to: 1
+                        duration: [26000, 18000, 13000][flakes.index]
+                        loops: Animation.Infinite
+                    }
+                    Repeater {
+                        model: {
+                            // One somewhere in each square of a grid, so they're even without being in rows
+                            const roll = root.dice(17 + flakes.index);
+                            const gap = flakes.size * 5;
+                            const [across, down] = [Math.ceil(root.width / gap), Math.max(1, Math.round(flakes.loop / gap))];
+                            const all = [];
+                            for (let i = 0; i < across * down; i++)
+                                all.push([(i % across + roll()) * gap, (Math.floor(i / across) + roll()) / down, roll()]);
+                            return [...all, ...all.map(one => [one[0], one[1] + 1, one[2]])];
+                        }
+                        Rectangle {
+                            required property var modelData
+                            x: modelData[0] - width / 2
+                            y: modelData[1] * flakes.loop
+                            width: flakes.size
+                            height: flakes.size
+                            // A quarter turn looks the same as none, so it can do any number of them
+                            rotation: modelData[2] * 90 + flakes.t * (modelData[2] > 0.5 ? 270 : -270)
+                            antialiasing: true
+                            color: flakes.index === 0 ? "#D6E3FF" : Theme.white
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Lightning turns the whole thing yellow. Not on the small ones, a row of them going off is a lot.
+    Component {
+        id: storm
+        Rectangle {
+            id: storming
+            property bool lit: false
+            color: lit ? Theme.yellow : "#2A1A5E"
+            Falling { seed: 3; least: 0.3; most: 0.8; time: 2700; colors: storming.lit ? ["#FFC234", "#FFB13A", "#FFDF70"] : ["#4A2F96", "#6A45C4", "#1D1040"] }
+            Falling { seed: 23; least: 0.08; most: 0.25; time: 950; wide: root.small ? 2 : 4; colors: storming.lit ? ["#120C20"] : ["#B08CFF", "#DCCBFF", "#FFD23F"] }
+            SequentialAnimation on lit {
+                running: root.playing && root.visible && !root.small
+                loops: Animation.Infinite
+                PauseAnimation { duration: 5200 }
+                PropertyAction { value: true }
+                PauseAnimation { duration: 90 }
+                PropertyAction { value: false }
+                PauseAnimation { duration: 110 }
+                PropertyAction { value: true }
+                PauseAnimation { duration: 140 }
+                PropertyAction { value: false }
+            }
         }
     }
 }
