@@ -5,9 +5,9 @@ import Quickshell.Io
 import QtQuick
 
 // Gives Hyprland the colours for window borders, so they match the workspaces in the bar,
-// kitty the ones for its tabs and cursor, Discord a whole theme if it has Vencord, and Thunar
-// and Zen theirs if you've asked for it.
-// The last four can be made of the same thing as the bar's tiles too.
+// kitty the ones for its tabs and cursor, Discord a whole theme if it has Vencord, and Thunar,
+// Zen and Spotify theirs if you've asked for it.
+// The last five can be made of the same thing as the bar's tiles too.
 // It writes them down and asks Hyprland to look again. config/unfold.lua over there does the rest,
 // which means the borders are right from login, and switching workspace never waits for this.
 Singleton {
@@ -138,6 +138,21 @@ Singleton {
     Process {
         id: painting
     }
+    // Spotify's, and your wallpaper, because it can't be see-through by itself. Only if
+    // extras/spotify/setup has been run.
+    readonly property string wall: Wallpapers.moves(Wallpapers.picture) ? Wallpapers.stills[Wallpapers.picture] ?? "" : Wallpapers.picture
+    onWallChanged: settling.restart()
+    function tune(): void {
+        const c = Theme.picked;
+        tuning.command = [Quickshell.shellPath("extras/spotify/dress"), ...["pink", "orange", "yellow", "green", "blue", "violet"].map(name => `${c[name]}`), ...materials.map(one => one[1]), light ? "light" : "dark", wall];
+        tuning.running = true;
+    }
+    Process {
+        id: tuning
+    }
+    // An update to Spotify clears out its folder, so this checks each time it opens
+    readonly property bool listening: Media.players.some(player => player.dbusName.includes("spotify"))
+    onListeningChanged: if (listening) settling.restart()
     Timer {
         id: settling
         interval: 700
@@ -157,6 +172,7 @@ Singleton {
             root.dress();
             root.paint();
             root.browse();
+            root.tune();
         }
     }
     Process {

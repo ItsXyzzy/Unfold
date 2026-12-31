@@ -1,0 +1,46 @@
+#!/bin/sh
+# Styles Spotify to match unfold. Needs Spicetify, already working.
+#   setup           put it on
+#   setup undo      go back to the theme you had
+# Both restart Spotify.
+here=$(dirname "$(readlink -f "$0")")
+config="${XDG_CONFIG_HOME:-$HOME/.config}/spicetify"
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/unfold"
+now() { sed -n "s/^$1 *= *//p" "$config/config-xpui.ini"; }
+
+if ! command -v spicetify >/dev/null || [ ! -f "$config/config-xpui.ini" ]; then
+    echo "This needs Spicetify. Get that going first: https://spicetify.app"
+    exit 1
+fi
+
+if [ "$1" = undo ]; then
+    [ "$(now current_theme)" = unfold ] || { echo "It's not on."; exit; }
+    folder="$(now spotify_path | sed 's|/*$||')/Apps/xpui"
+    theme=$(sed -n 1p "$state/spotify-before" 2>/dev/null)
+    colours=$(sed -n 2p "$state/spotify-before" 2>/dev/null)
+    spicetify config current_theme "$theme" color_scheme "$colours"
+    spicetify apply || exit 1
+    rm -f "$folder/unfold.json" "$folder"/unfold-wallpaper.* "$state/spotify-before"
+    [ -L "$config/Themes/unfold" ] && rm "$config/Themes/unfold"
+    echo "Done. Spotify's back how it was."
+    exit
+fi
+
+mkdir -p "$config/Themes" "$state" "$data/fonts/unfold"
+if [ -e "$config/Themes/unfold" ] && [ ! -L "$config/Themes/unfold" ]; then
+    echo "There's already a theme called unfold in $config/Themes. Move it out of the way first."
+    exit 1
+fi
+cp "$here"/../../fonts/Barlow-*.ttf "$data/fonts/unfold/"
+command -v fc-cache >/dev/null && fc-cache "$data/fonts/unfold"
+
+ln -sfn "$here" "$config/Themes/unfold"
+[ "$(now current_theme)" = unfold ] || { now current_theme; now color_scheme; } > "$state/spotify-before"
+spicetify config current_theme unfold color_scheme unfold inject_css 1 inject_theme_js 1 replace_colors 1
+if ! spicetify apply; then
+    echo "Spicetify couldn't apply it. What it says above should tell you why."
+    exit 1
+fi
+"$here/dress"
+echo "Done. To go back: $here/setup undo"

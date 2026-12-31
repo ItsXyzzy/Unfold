@@ -12,10 +12,11 @@ unfold can share its colours with the rest of your desktop, and updates them whe
 - [Discord](#discord)
 - [Thunar](#thunar)
 - [Zen](#zen)
+- [Spotify](#spotify)
 
 ## One background for everything
 
-kitty, Thunar, Discord and Zen are made of the same thing as the bar's tiles. Pick smoke, glass, black or white in `!settings` and they all change with it. To leave them on smoke whatever the bar does, set **Themed apps** to **Always smoke**.
+kitty, Thunar, Discord, Zen and Spotify are made of the same thing as the bar's tiles. Pick smoke, glass, black or white in `!settings` and they all change with it. To leave them on smoke whatever the bar does, set **Themed apps** to **Always smoke**.
 
 Smoke and glass are see-through, and Hyprland's blur is what makes them look frosted:
 
@@ -23,10 +24,10 @@ Smoke and glass are see-through, and Hyprland's blur is what makes them look fro
 hl.config({ decoration = { blur = { enabled = true, size = 5, passes = 4 } } })
 ```
 
-If you also have `active_opacity` or `inactive_opacity` set, leave these four out. Otherwise the writing fades too, and they won't match:
+If you also have `active_opacity` or `inactive_opacity` set, leave these out. Otherwise the writing fades too, and they won't match:
 
 ```lua
-hl.window_rule({ match = { class = "^(kitty|[Tt]hunar|zen|discord|vesktop)$" }, opacity = "1.0 override" })
+hl.window_rule({ match = { class = "^(kitty|[Tt]hunar|zen|discord|vesktop|[Ss]potify)$" }, opacity = "1.0 override" })
 ```
 
 | App | When you change it |
@@ -34,6 +35,7 @@ hl.window_rule({ match = { class = "^(kitty|[Tt]hunar|zen|discord|vesktop)$" }, 
 | kitty | Straight away |
 | Discord | Straight away, once [window transparency](#discord) is on |
 | Thunar | Straight away |
+| Spotify | Within a couple of seconds |
 | Zen | Straight away if you [let its script run](https://github.com/ItsXyzzy/Unfold-Zen#following-the-bar), or next time it opens |
 
 ## Window borders
@@ -118,3 +120,23 @@ It adds one line to `~/.config/gtk-3.0/gtk.css`, puts Barlow in your fonts, swit
 ## Zen
 
 Square tabs, with a colour for each space. It's a theme for [Sine](https://github.com/CosmoCreeper/Sine), and it has [its own page](https://github.com/ItsXyzzy/Unfold-Zen). Install it from there, and unfold gives it your colours and tiles by itself. In its settings, **Tiles** should be on **Match the bar**.
+
+## Spotify
+
+Everything's a tile, and each song has the colour closest to its cover. What's playing gets big tiles on Home that swap places when the song changes, the player fills up as the song goes, and the bars follow the actual music.
+
+You need [Spicetify](https://spicetify.app) working first. Then:
+
+```sh
+~/Github/unfold/extras/spotify/setup
+```
+
+It puts Barlow in your fonts, links the theme into Spicetify's `Themes` folder and switches to it, which restarts Spotify. To go back to the theme you had:
+
+```sh
+~/Github/unfold/extras/spotify/setup undo
+```
+
+Spotify can't be see-through on Linux, so the frost is a blurred copy of your wallpaper, lined up with the real one. Other windows behind it won't show, and a live wallpaper stays still.
+
+After Spotify updates, run `spicetify backup apply` like you would with any theme. If an update moves things around and the big tiles stop working, the colours and squares carry on without them. The script only reads the two files unfold leaves next to Spotify's own, and never goes online.

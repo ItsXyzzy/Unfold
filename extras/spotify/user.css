@@ -1,0 +1,431 @@
+/* unfold for Spotify, to match the bar. GPL-3.0.
+   Spotify scrambles most of its class names and changes them with every update, so this only uses the
+   ones with real names. Anything starting with uf- is made by theme.js, and html gets the class
+   unfold-on once that's running. If it ever stops working, you still get all of the part without. */
+
+:root {
+  /* theme.js fills these in from the bar */
+  --uf-pink: var(--unfold-pink, #FF6B97);
+  --uf-orange: var(--unfold-orange, #FF8F4A);
+  --uf-yellow: var(--unfold-yellow, #FFD23F);
+  --uf-green: var(--unfold-green, #4FE0A0);
+  --uf-blue: var(--unfold-blue, #58B4FF);
+  --uf-violet: var(--unfold-violet, #B08CFF);
+  /* What tiles are made of, menus and anything else on top, what's written on them, and under the mouse */
+  --uf-tile: var(--unfold-tile, rgba(18, 12, 32, 0.8));
+  --uf-solid: var(--unfold-solid, #120C20);
+  --uf-paper: var(--unfold-paper, #FFFFFF);
+  --uf-lift: var(--unfold-lift, #3A2F56);
+  --uf-dim: color-mix(in srgb, var(--uf-paper) 66%, var(--uf-lift));
+  --uf-faint: color-mix(in srgb, var(--uf-paper) 14%, transparent);
+  /* Written on anything filled with colour, so it never changes */
+  --uf-ink: #120C20;
+  /* The song that's on, and the page you're looking at */
+  --uf-now: var(--uf-violet);
+  --uf-page: var(--uf-now);
+
+  --uf-gap: 8px;
+  --uf-swing: cubic-bezier(0.2, 1.25, 0.35, 1);
+  --uf-out: cubic-bezier(0.2, 0.9, 0.3, 1);
+
+  /* Spicetify swaps the colours written into Spotify for these. theme.js does the ones ending in numbers. */
+  --spice-text: var(--uf-paper);
+  --spice-subtext: var(--uf-dim);
+  --spice-main: var(--uf-solid);
+  --spice-main-elevated: var(--uf-solid);
+  --spice-highlight: var(--uf-lift);
+  --spice-highlight-elevated: var(--uf-lift);
+  --spice-sidebar: var(--uf-solid);
+  --spice-player: var(--uf-solid);
+  --spice-card: var(--uf-lift);
+  --spice-selected-row: var(--uf-paper);
+  --spice-button: var(--uf-now);
+  --spice-button-active: var(--uf-now);
+  --spice-button-disabled: var(--uf-dim);
+  --spice-tab-active: var(--uf-lift);
+  --spice-misc: var(--uf-dim);
+
+  --encore-body-font-stack: Barlow, SpotifyMixUI, sans-serif !important;
+  --encore-title-font-stack: Barlow, SpotifyMixUITitle, sans-serif !important;
+  --encore-variable-font-stack: Barlow, SpotifyMixUITitle, sans-serif !important;
+}
+
+/* ---- Spotify's own colours, swapped for ours */
+html.encore-dark-theme,
+html.encore-dark-theme .encore-base-set {
+  color-scheme: var(--unfold-scheme, dark);
+  --background-base: var(--uf-solid);
+  --background-highlight: var(--uf-lift);
+  --background-press: var(--uf-lift);
+  --background-elevated-base: var(--uf-solid);
+  --background-elevated-highlight: var(--uf-lift);
+  --background-elevated-press: var(--uf-lift);
+  --background-tinted-base: var(--uf-faint);
+  --background-tinted-highlight: var(--uf-lift);
+  --background-tinted-press: var(--uf-lift);
+  --text-base: var(--uf-paper);
+  --text-subdued: var(--uf-dim);
+  --text-bright-accent: var(--uf-paper);
+  --text-negative: #FF5A5A;
+  --text-warning: var(--uf-paper);
+  --text-positive: var(--uf-paper);
+  --text-announcement: var(--uf-paper);
+  --essential-base: var(--uf-paper);
+  --essential-subdued: var(--uf-dim);
+  --essential-bright-accent: var(--uf-now);
+  --essential-negative: #FF5A5A;
+  --essential-positive: var(--uf-now);
+  --decorative-base: var(--uf-paper);
+  --decorative-subdued: var(--uf-faint);
+}
+html.encore-dark-theme .encore-bright-accent-set {
+  --background-base: var(--uf-now);
+  --background-highlight: color-mix(in srgb, var(--uf-now), white 25%);
+  --background-press: var(--uf-now);
+  --text-base: var(--uf-ink);
+  --text-subdued: var(--uf-ink);
+  --essential-base: var(--uf-ink);
+  --decorative-base: var(--uf-ink);
+}
+html .encore-inverted-light-set {
+  --background-base: var(--uf-now);
+  --background-highlight: color-mix(in srgb, var(--uf-now), white 25%);
+  --background-press: var(--uf-now);
+  --text-base: var(--uf-ink);
+  --text-subdued: var(--uf-ink);
+  --essential-base: var(--uf-ink);
+  --decorative-base: var(--uf-ink);
+}
+
+*, *::before, *::after { border-radius: 0 !important; }
+html { background: color-mix(in srgb, var(--uf-lift) 45%, var(--uf-solid)) !important; }
+body, #main, .Root, .Root__top-container { background: transparent !important; }
+body { font-weight: 600; }
+:is(.Root__nav-bar, .view-homeShortcutsGrid-shortcut) div,
+:is(.main-card-card, .main-cardImage-imageWrapper, .cover-art, .main-entityHeader-shadow, .main-nowPlayingWidget-coverArtContainer) { box-shadow: none !important; }
+:focus-visible { outline-color: var(--uf-now) !important; }
+
+/* Your wallpaper, blurred, lined up with the one on your desktop */
+#uf-frost {
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  background: center / cover no-repeat;
+}
+/* The blur fades out at its edges, so there's a sharp one underneath to fill them in */
+#uf-frost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  filter: blur(28px);
+}
+
+/* ---- Along the top */
+.Root__globalNav { background: transparent !important; }
+.Root__globalNav :is(.main-globalNav-searchContainer > button, .custom-navlinks-scrollable_container button, [data-testid="user-widget-link"]) {
+  background: var(--uf-tile) !important;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  padding: 0 !important;
+  margin: 0;
+}
+.Root__globalNav .main-globalNav-searchContainer { gap: var(--uf-gap); }
+.main-globalNav-searchInputContainer .main-topBar-searchBar {
+  background: var(--uf-tile) !important;
+  box-shadow: none !important;
+}
+.main-globalNav-searchInputContainer:focus-within { box-shadow: inset 0 0 0 3px var(--uf-now); }
+.Root__globalNav button:hover { background-color: var(--uf-lift) !important; transform: none !important; }
+.main-globalNav-historyButtons { background: var(--uf-tile); height: 48px; align-items: center; }
+.main-actionButtons { background: var(--uf-tile); height: 48px; align-items: center; margin-right: var(--uf-gap); }
+
+/* ---- Your library */
+.Root__nav-bar { background: var(--uf-tile) !important; }
+.Root__nav-bar :is(.main-yourLibraryX-library, .main-yourLibraryX-libraryContainer, .main-yourLibraryX-header, .main-yourLibraryX-rootListHeader) { background: transparent !important; box-shadow: none !important; }
+.Root__nav-bar .main-yourLibraryX-libraryRootlist { padding-inline: 0; }
+.Root__nav-bar .main-yourLibraryX-listItem [data-encore-id="listRow"] { --background-highlight: transparent; }
+.Root__nav-bar [role="row"][aria-rowindex] { transition: background-color 0.42s var(--uf-out); }
+.Root__nav-bar [role="row"][aria-rowindex]:hover { background: var(--uf-lift); }
+/* The one that's playing. Spotify only marks it by turning its name green. */
+.Root__nav-bar [role="row"]:has(p.encore-internal-color-text-bright-accent) {
+  background: var(--uf-now) !important;
+  --text-base: var(--uf-ink);
+  --text-subdued: var(--uf-ink);
+  --text-bright-accent: var(--uf-ink);
+  --essential-bright-accent: var(--uf-ink);
+}
+
+/* ---- The page. One tile, unless theme.js knows how to split it up. */
+.Root__main-view { background: var(--uf-tile) !important; }
+.Root__main-view .main-view-container__scroll-node-child main > div > div:first-child[style*="background-color"] { display: none; }
+/* Colours washing down from the top */
+.main-entityHeader-container > div:not(.main-entityHeader-contentWrapper),
+.main-actionBarBackground-background,
+[data-testid="album-page"] > div:has(+ .main-actionBar-ActionBarContainer):not(.main-entityHeader-container),
+[data-testid="artist-page"] div:has(+ .main-actionBar-ActionBarContainer),
+[data-testid="overscroll-background"] { background: none !important; }
+/* What stays at the top once you scroll */
+.main-topBar-background { background: var(--uf-solid) !important; }
+.main-topBar-overlay { display: none; }
+.main-trackList-trackListHeaderStuck { background: var(--uf-solid) !important; border: 0 !important; }
+
+/* Chips, like Playlists and Albums */
+[data-encore-id="chip"] > span { background: var(--uf-faint) !important; color: var(--uf-paper) !important; }
+.unfold-on[data-uf-page] .Root__main-view [data-encore-id="chip"]:not([aria-checked="true"]) > span:not([class*="selected"]) { background: var(--uf-tile) !important; }
+[data-encore-id="chip"]:hover > span { background: var(--uf-lift) !important; }
+[data-encore-id="chip"] > span[class*="selected"],
+[data-encore-id="chip"][aria-checked="true"] > span { background: var(--uf-now) !important; color: var(--uf-ink) !important; }
+
+/* Play buttons */
+.main-playButton-PlayButton button { transform: none !important; }
+.main-playButton-PlayButton button > span { transition: background-color 0.3s; }
+
+/* Cards. Pointing at one unfolds its play button. */
+.main-card-cardContainer { --background-elevated-highlight: var(--uf-lift); }
+.main-card-PlayButtonContainer { inset: auto 0 0 auto !important; opacity: 1 !important; transform-origin: 50% 100%; transform: perspective(500px) rotateX(90deg) !important; transition: transform 0.34s var(--uf-swing) !important; }
+.main-card-cardContainer:is(:hover, :focus-within) .main-card-PlayButtonContainer { transform: none !important; }
+
+/* Shortcuts */
+.view-homeShortcutsGrid-grid { gap: var(--uf-gap) !important; }
+.view-homeShortcutsGrid-shortcut { background: var(--uf-tile) !important; }
+.view-homeShortcutsGrid-shortcutLink { background: transparent !important; }
+.view-homeShortcutsGrid-shortcut:hover { background: var(--uf-lift) !important; }
+
+/* ---- A playlist, an album or an artist */
+.main-entityHeader-title h1,
+.main-entityHeader-title [data-encore-id="adaptiveTitle"] { font-weight: 700 !important; letter-spacing: -0.02em; line-height: 0.95 !important; }
+
+/* ---- Songs */
+.main-trackList-trackListHeaderRow { border: 0 !important; }
+.main-trackList-trackListRow { border: 0 !important; overflow: hidden; isolation: isolate; --row: var(--uf-lift); }
+.main-trackList-trackListRow:is(:hover, :focus-within, .main-trackList-selected) { background: var(--uf-lift) !important; }
+/* The one that's on fills up from the left */
+.main-trackList-trackListRow::after {
+  content: "";
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  z-index: -1;
+  background: var(--uf-now);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 0.42s var(--uf-out);
+}
+.main-trackList-trackListRow.main-trackList-active::after { transform: none; }
+.main-trackList-trackListRow.main-trackList-active {
+  --text-base: var(--uf-ink);
+  --text-subdued: var(--uf-ink);
+  --text-bright-accent: var(--uf-ink);
+  --essential-bright-accent: var(--uf-ink);
+  --essential-base: var(--uf-ink);
+  color: var(--uf-ink);
+}
+.main-trackList-trackListRow.main-trackList-active :is(a, span, div, button) { color: var(--uf-ink) !important; }
+
+/* ---- On the right: what's playing, the queue, your friends */
+.Root__right-sidebar-peek { background: var(--uf-tile) !important; margin-inline-end: 0 !important; }
+#Desktop_PanelContainer_Id,
+#Desktop_PanelContainer_Id::before,
+#Desktop_PanelContainer_Id > div { background: transparent !important; }
+#Desktop_PanelContainer_Id { --background-elevated-base: var(--uf-faint); }
+[data-testid="lyrics-npv-section"] {
+  background: var(--uf-now) !important;
+  --lyrics-color-active: var(--uf-ink) !important;
+  --lyrics-color-inactive: color-mix(in srgb, var(--uf-ink) 60%, var(--uf-now)) !important;
+  --lyrics-color-passed: color-mix(in srgb, var(--uf-ink) 60%, var(--uf-now)) !important;
+  --lyrics-color-background: var(--uf-now) !important;
+  --text-base: var(--uf-ink);
+  color: var(--uf-ink) !important;
+}
+
+/* ---- Along the bottom */
+.Root__now-playing-bar { background: transparent !important; }
+.main-nowPlayingBar-nowPlayingBar { background: var(--uf-tile); }
+.progress-bar { --fg-color: var(--uf-now) !important; --bg-color: var(--uf-faint) !important; }
+.progress-bar .x-progressBar-progressFillColor { background-color: var(--uf-now) !important; }
+/* Playing on something else */
+.main-nowPlayingBar-container > .encore-bright-accent-set { background: var(--uf-now) !important; margin-top: var(--uf-gap); }
+
+/* ---- Menus and boxes on top */
+.main-contextMenu-menu,
+[class*="main-contextMenu-menu"] { background: var(--uf-solid) !important; border: 3px solid var(--uf-now); padding: 0 !important; box-shadow: none !important; }
+.main-contextMenu-menuItemButton:is(:hover, :focus) { background: var(--uf-now) !important; color: var(--uf-ink) !important; --text-base: var(--uf-ink); --text-subdued: var(--uf-ink); --essential-base: var(--uf-ink); }
+
+/* ==================================================================================== with theme.js */
+
+@keyframes uf-fold { from { transform: perspective(900px) rotateX(-90deg); } }
+@keyframes uf-turn { from { transform: perspective(500px) rotateX(-90deg); } }
+
+html:not(.unfold-on) :is(#uf-song, #uf-hero) { display: none; }
+
+/* ---- Pages it can split up. The wallpaper goes behind, and every part's a tile of its own. */
+.unfold-on[data-uf-page] .Root__main-view { background: transparent !important; }
+.unfold-on[data-uf-page] .contentSpacing { padding-inline: 0 !important; }
+.unfold-on[data-uf-page] .main-view-container__scroll-node-child { padding-inline-end: 0; }
+.unfold-on .os-scrollbar-vertical { width: 8px !important; padding: 0 !important; --os-size: 8px; }
+.unfold-on .os-scrollbar-handle { background: var(--uf-now) !important; }
+
+/* Home */
+.unfold-on[data-uf-page="home"] .main-home-content { display: flex; flex-direction: column; gap: var(--uf-gap); }
+.unfold-on[data-uf-page="home"] .main-home-content > section { margin: 0 !important; }
+.unfold-on[data-uf-page="home"] .main-home-content > section:not(.view-homeShortcutsGrid-shortcuts) { background: var(--uf-tile); padding: 16px 16px 12px !important; }
+
+/* The header: a cover, then a block with the name on it */
+.unfold-on[data-uf-page] .main-entityHeader-container { padding: 0 !important; min-height: 0 !important; height: auto !important; max-height: none !important; }
+.unfold-on[data-uf-page] .main-entityHeader-contentWrapper { display: flex; align-items: stretch; gap: var(--uf-gap); min-height: 232px; height: auto !important; padding: 0 !important; }
+.unfold-on[data-uf-page] .main-entityHeader-contentWrapper > div:empty { display: none; }
+.unfold-on[data-uf-page] :is(.main-entityHeader-imageContainer, .main-entityHeader-image) { width: 232px !important; height: 232px !important; margin: 0 !important; flex: none; }
+.unfold-on[data-uf-page] .main-entityHeader-headerText {
+  flex: 1;
+  min-width: 0;
+  background: var(--uf-page);
+  color: var(--uf-ink);
+  padding: 20px 24px !important;
+  margin: 0 !important;
+  justify-content: flex-end;
+  transition: background-color 0.5s;
+  --text-base: var(--uf-ink);
+  --text-subdued: var(--uf-ink) !important;
+  --essential-base: var(--uf-ink);
+}
+.unfold-on[data-uf-page] .main-entityHeader-headerText :is(h1, a, span, div) { color: var(--uf-ink) !important; }
+.unfold-on[data-uf-page] :is(.main-entityHeader-imageContainer, .main-entityHeader-headerText) { transform-origin: 50% 0; animation: uf-fold 0.42s var(--uf-swing) backwards; }
+.unfold-on[data-uf-page] .main-entityHeader-headerText { animation-delay: 60ms; }
+
+/* An artist has a photo along the top, so their name's a smaller block in the corner of it */
+.unfold-on[data-uf-page="artist"] .main-entityHeader-contentWrapper { min-height: 340px; align-items: flex-end; }
+.unfold-on[data-uf-page="artist"] .main-entityHeader-headerText { width: fit-content; max-width: 75%; }
+.unfold-on[data-uf-page="artist"] [data-testid="background-image"] { height: 340px !important; }
+.unfold-on[data-uf-page="artist"] [data-testid="background-image"] + div { display: none; }
+.unfold-on[data-uf-page="artist"] .main-entityHeader-container + div { background: none !important; }
+.unfold-on[data-uf-page="artist"] .main-entityHeader-container + div > .contentSpacing > * { background: var(--uf-tile); padding: 16px !important; margin: 0 0 var(--uf-gap) !important; }
+.unfold-on[data-uf-page="artist"] .main-trackList-trackListRow:not(:hover, .main-trackList-active) { background: transparent; }
+
+/* More by the same people, and the small print */
+.unfold-on[data-uf-page]:not([data-uf-page="home"], [data-uf-page="artist"]) :is(section.Shelf, .main-trackList-trackListContainer + div:not(:empty)) { background: var(--uf-tile); padding: 16px !important; margin: 0 0 var(--uf-gap) !important; }
+
+/* The buttons under it */
+.unfold-on[data-uf-page] .main-actionBar-ActionBar { background: var(--uf-tile); margin-block: var(--uf-gap); padding: 0 !important; min-height: 56px; }
+.unfold-on[data-uf-page] .main-actionBar-ActionBarRow { padding: 0 16px 0 0 !important; gap: 12px; min-height: 56px; }
+.unfold-on[data-uf-page] .main-actionBar-ActionBarRow .main-playButton-PlayButton { margin: 0 !important; }
+
+/* The songs, a tile each. Every row keeps the height Spotify gave it, 8 of it is just the gap now. */
+.unfold-on[data-uf-page] .main-trackList-trackListContainer { margin: 0 !important; }
+.unfold-on[data-uf-page] .main-trackList-trackList { border: 0 !important; }
+.unfold-on[data-uf-page] .main-trackList-trackListHeader { background: var(--uf-tile); margin: 0 0 var(--uf-gap) !important; padding: 0 !important; }
+.unfold-on[data-uf-page] .main-trackList-trackListHeaderStuck { background: var(--uf-solid) !important; }
+.unfold-on[data-uf-page] .main-trackList-indexable { --index-column-width: 48px !important; }
+.unfold-on[data-uf-page] .main-trackList-trackListRowGrid { padding-inline: 0 16px !important; }
+.unfold-on[data-uf-page] .main-trackList-trackListRow {
+  height: calc(var(--row-height) - var(--uf-gap)) !important;
+  background: var(--uf-tile);
+}
+.unfold-on[data-uf-page] .main-trackList-trackListRow > * { min-height: 0; }
+.unfold-on[data-uf-page] [role="row"]:has(> .main-trackList-trackListRow) { padding-bottom: var(--uf-gap); }
+.unfold-on[data-uf-page] .main-trackList-trackListRow .main-trackList-rowSectionIndex { background: var(--row); width: 48px; height: 100%; align-self: stretch; justify-self: stretch; transition: background-color 0.4s; display: grid; place-items: center; }
+.unfold-on[data-uf-page] .main-trackList-trackListRow[data-uf-row] .main-trackList-rowSectionIndex { color: var(--uf-ink); }
+.unfold-on[data-uf-page] .main-trackList-trackListRow[data-uf-row] :is(.main-trackList-number, .main-trackList-rowImagePlayButton) { color: var(--uf-ink) !important; fill: var(--uf-ink) !important; }
+.unfold-on[data-uf-page] .main-trackList-number { font-weight: 700; }
+
+/* The one that's on opens up */
+.unfold-on[data-uf-page] .main-trackList-trackListRow { transition: height 0.42s var(--uf-swing); }
+.unfold-on[data-uf-page] .uf-tall .main-trackList-trackListRow.main-trackList-active { height: 88px !important; }
+.unfold-on[data-uf-page] .main-trackList-trackListRow.main-trackList-active .main-trackList-rowSectionIndex { background: var(--uf-now); }
+.unfold-on .uf-tall .main-trackList-active .main-trackList-rowImage { width: 72px !important; height: 72px !important; }
+.unfold-on .main-trackList-rowImage { transition: width 0.42s var(--uf-swing), height 0.42s var(--uf-swing); }
+.unfold-on .uf-tall .main-trackList-active .main-trackList-rowTitle { font-size: 24px; font-weight: 700; line-height: 1.15; }
+.unfold-on .uf-tall.main-rootlist-wrapper { margin-bottom: 40px; }
+
+/* Bars that follow the song */
+.uf-bars { display: flex; align-items: flex-end; gap: 4px; height: 100%; }
+.uf-bars i { flex: 1; background: currentColor; height: 100%; transform: scaleY(0.08); transform-origin: 50% 100%; transition: transform 0.12s linear; }
+.main-trackList-trackListRow > .uf-bars { position: absolute; right: 130px; bottom: 18px; width: 170px; height: 52px; color: var(--uf-ink); pointer-events: none; }
+.main-trackList-trackListRow:hover > .uf-bars { display: none; }
+/* They sit where the date added is, so that waits until you point at it */
+.uf-tall .main-trackList-active:not(:hover) .main-trackList-rowSectionVariable + .main-trackList-rowSectionVariable { visibility: hidden; }
+
+/* Rows fold in when you open a page, but not while you scroll */
+.uf-fresh .main-trackList-trackListRow { transform-origin: 50% 0; animation: uf-fold 0.42s var(--uf-swing) backwards; }
+.uf-fresh [role="row"]:nth-child(2) > .main-trackList-trackListRow { animation-delay: 40ms; }
+.uf-fresh [role="row"]:nth-child(3) > .main-trackList-trackListRow { animation-delay: 80ms; }
+.uf-fresh [role="row"]:nth-child(4) > .main-trackList-trackListRow { animation-delay: 120ms; }
+.uf-fresh [role="row"]:nth-child(5) > .main-trackList-trackListRow { animation-delay: 160ms; }
+.uf-fresh [role="row"]:nth-child(6) > .main-trackList-trackListRow { animation-delay: 200ms; }
+.uf-fresh [role="row"]:nth-child(n + 7) > .main-trackList-trackListRow { animation-delay: 240ms; }
+.uf-fresh .main-home-content > section { transform-origin: 50% 0; animation: uf-fold 0.42s var(--uf-swing) 0.12s backwards; }
+
+/* ---- What's playing, in big tiles at the top of Home. They swap places when the song changes. */
+#uf-hero { position: relative; height: 304px; flex: none; }
+#uf-hero > * {
+  position: absolute;
+  overflow: hidden;
+  background: var(--uf-tile);
+  color: var(--uf-paper);
+  text-align: left;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  transition: left 0.55s var(--uf-swing), top 0.55s var(--uf-swing), width 0.55s var(--uf-swing), height 0.55s var(--uf-swing), background-color 0.4s;
+}
+#uf-hero > .uf-full { background: var(--uf-now); color: var(--uf-ink); }
+#uf-hero > :not(.uf-full):hover { background: var(--uf-lift); }
+#uf-hero > .uf-gone { visibility: hidden; }
+#uf-hero .uf-low { position: absolute; left: 18px; right: 14px; bottom: 14px; }
+#uf-hero .uf-name { font-size: 58px; font-weight: 700; line-height: 0.95; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+#uf-hero .uf-who { font-size: 24px; font-weight: 700; line-height: 1.1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+#uf-hero .uf-small { font-size: 16px; color: var(--uf-dim); }
+#uf-hero .uf-left { font-size: 34px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+#uf-hero .uf-bars { position: absolute; left: 18px; right: 18px; top: 16px; height: 60px; color: var(--uf-now); }
+#uf-hero .uf-next { font-size: 20px; font-weight: 700; line-height: 1.15; }
+#uf-hero .uf-dot { position: absolute; right: 0; top: 0; width: 48px; height: 48px; background: var(--uf-lift); transition: background-color 0.4s; }
+#uf-hero svg { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px; fill: currentColor; }
+.uf-in { transform-origin: 50% 0; animation: uf-turn 0.42s var(--uf-swing) backwards; }
+
+/* A cover that folds in as sixteen squares */
+.uf-cover { position: relative; overflow: hidden; background: var(--uf-ink); }
+.uf-cover b { position: absolute; width: 25.1%; height: 25.1%; background-size: 400% 400%; animation: uf-turn 0.5s var(--uf-swing) backwards; }
+
+/* ---- The player. The whole tile fills up as the song goes. */
+.unfold-on .main-nowPlayingBar-nowPlayingBar { background: transparent; gap: var(--uf-gap); justify-content: stretch; }
+.unfold-on :is(.main-nowPlayingBar-center, .player-controls) { display: contents; }
+.unfold-on .player-controls__buttons { order: 1; display: flex !important; gap: var(--uf-gap) !important; margin: 0 !important; width: auto !important; height: 72px; flex: none; }
+.unfold-on :is(.player-controls__left, .player-controls__right) { display: flex; gap: var(--uf-gap) !important; flex: none; }
+.unfold-on .player-controls__buttons button { width: 56px; height: 72px; padding: 0 !important; background: var(--uf-tile) !important; transform: none !important; display: grid; place-items: center; }
+.unfold-on .player-controls__buttons button:hover { background: var(--uf-lift) !important; }
+.unfold-on .player-controls__buttons [data-testid="control-button-playpause"] { width: 72px; background: var(--uf-now) !important; }
+.unfold-on .player-controls__buttons [data-testid="control-button-playpause"] > span { background: transparent !important; color: var(--uf-ink); }
+.unfold-on .player-controls__buttons button[aria-checked="true"],
+.unfold-on .player-controls__buttons button[aria-checked="mixed"] { background: var(--uf-now) !important; color: var(--uf-ink) !important; --text-bright-accent: var(--uf-ink); --essential-bright-accent: var(--uf-ink); --uf-dot: none; }
+/* Spotify's own slider's still there for the keyboard, just not to look at */
+.unfold-on .playback-bar { position: absolute !important; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.unfold-on .main-nowPlayingBar-nowPlayingBar:has(.playback-bar input:focus-visible) #uf-song { outline: 3px solid var(--uf-paper); outline-offset: -3px; }
+/* The name and cover are on the big tile, so this is just the heart */
+.unfold-on .main-nowPlayingBar-left { order: 3; width: auto; min-width: 0; padding: 0; flex: none; container: none; }
+.unfold-on .main-nowPlayingWidget-nowPlaying > :not(.main-nowPlayingWidget-actionButtonWrapper) { display: none; }
+.unfold-on .main-nowPlayingWidget-actionButtonWrapper { margin: 0; height: 72px; min-width: 56px; justify-content: center; align-items: center; background: var(--uf-tile); }
+.unfold-on .main-nowPlayingWidget-actionButtonWrapper:empty { display: none; }
+.unfold-on .main-nowPlayingBar-right { order: 4; width: auto; min-width: 0; flex: none; background: var(--uf-tile); height: 72px; padding: 0 12px; }
+
+#uf-song { order: 2; flex: 1; min-width: 0; height: 72px; position: relative; overflow: hidden; background: var(--uf-tile); cursor: pointer; user-select: none; touch-action: none; }
+#uf-song .uf-fill { position: absolute; inset: 0; background: var(--uf-now); transform-origin: 0 0; transform: scaleX(0); transition: background-color 0.4s; }
+#uf-song .uf-words { position: absolute; inset: 0; color: var(--uf-paper); }
+#uf-song .uf-over { color: var(--uf-ink); clip-path: inset(0 100% 0 0); }
+#uf-song .uf-cover { position: absolute; left: 0; top: 0; width: 72px; height: 72px; }
+#uf-song .uf-text { position: absolute; left: 90px; right: 150px; top: 14px; }
+#uf-song .uf-text > * { display: block; width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#uf-song .uf-title { font-size: 22px; font-weight: 700; line-height: 1.15; }
+#uf-song .uf-artist { font-size: 15px; line-height: 1.25; }
+#uf-song .uf-time { position: absolute; right: 18px; top: 23px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#uf-song .uf-at { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--uf-paper); opacity: 0; pointer-events: none; }
+#uf-song:hover .uf-at { opacity: 1; }
+#uf-song a { color: inherit !important; }
+#uf-song a:hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+  #uf-hero > *, .uf-bars i, .main-trackList-trackListRow, .main-trackList-trackListRow::after, .main-trackList-rowImage { transition: none !important; }
+}

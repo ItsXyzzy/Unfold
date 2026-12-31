@@ -1,0 +1,46 @@
+#!/bin/sh
+# Tells Spotify what the bar's wearing. unfold runs this whenever that changes, and theme.js looks for it.
+#   dress pink orange yellow green blue violet tile solid paper lift scheme wallpaper
+# Colours are like #FF6B97 or rgba(18, 12, 32, 0.8), scheme is dark or light, and the last one's a file.
+# With nothing after it, it uses whatever it was told last time.
+# Does nothing unless setup has been run.
+state="${XDG_STATE_HOME:-$HOME/.local/state}/unfold"
+config="${XDG_CONFIG_HOME:-$HOME/.config}/spicetify/config-xpui.ini"
+last="$state/spotify"
+
+if [ $# -eq 12 ]; then
+    mkdir -p "$state"
+    printf '%s\n' "$@" > "$last"
+elif [ $# -ne 0 ]; then
+    exit 1
+fi
+[ -f "$last" ] || exit 0
+grep -q '^current_theme *= *unfold *$' "$config" 2>/dev/null || exit 0
+folder="$(sed -n 's/^spotify_path *= *//p' "$config" | sed 's|/*$||')/Apps/xpui"
+[ -w "$folder" ] || exit 0
+
+{
+    for name in pink orange yellow green blue violet tile solid paper lift scheme; do
+        IFS= read -r value
+        json="$json\"$name\": \"$value\", "
+    done
+    IFS= read -r picture
+} < "$last"
+
+# The real wallpaper goes next to Spotify's own files, because that's the only place it can look
+name=
+case "$(printf '%s' "${picture##*.}" | tr '[:upper:]' '[:lower:]')" in
+    png | jpg | jpeg | webp) [ -r "$picture" ] && name="unfold-wallpaper.$(printf '%s' "${picture##*.}" | tr '[:upper:]' '[:lower:]')" ;;
+esac
+if [ -n "$name" ]; then
+    mark=$(cksum < "$picture" | cut -d' ' -f1)
+    if ! cmp -s "$picture" "$folder/$name"; then
+        rm -f "$folder"/unfold-wallpaper.*
+        cp "$picture" "$folder/.unfold.part" && chmod 644 "$folder/.unfold.part" && mv "$folder/.unfold.part" "$folder/$name"
+    fi
+    json="$json\"wallpaper\": \"$name?$mark\""
+else
+    json="$json\"wallpaper\": \"\""
+fi
+# All at once, so it's never read half written
+printf '{%s}\n' "$json" > "$folder/.unfold.part" && mv "$folder/.unfold.part" "$folder/unfold.json"
