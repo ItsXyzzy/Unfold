@@ -108,7 +108,7 @@ Singleton {
         } catch (e) {}
     }
 
-    // qs -p ~/Github/unfold ipc call look wear glass-strip-dots-night
+    // qs -p ~/unfold ipc call look wear glass-strip-dots-night
     IpcHandler {
         target: "look"
         function wear(code: string): string {

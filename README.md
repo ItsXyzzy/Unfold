@@ -13,27 +13,33 @@ Everything opens out of the tile it belongs to.
 
 ## Install
 
-You need [Hyprland](https://hypr.land), and [Quickshell](https://quickshell.org) 0.3 or newer. On Arch, that's `sudo pacman -S quickshell`. Then get unfold:
+You need [Hyprland](https://hypr.land), and [Quickshell](https://quickshell.org) 0.3 or newer. On Arch, that's `sudo pacman -S quickshell`.
 
 ```sh
-git clone https://github.com/ItsXyzzy/Unfold ~/Github/unfold
+git clone https://github.com/ItsXyzzy/Unfold ~/unfold
 ```
 
-**Just to try it**, without changing anything:
+**To try it**, just run it. Ctrl+C stops it.
 
 ```sh
-qs -p ~/Github/unfold
+qs -p ~/unfold
 ```
 
-It runs beside the bar you already have, but covers your wallpaper with its own. Ctrl+C stops it and puts yours back.
+It runs beside the bar you already have, but covers your wallpaper with its own until you stop it.
 
-**To keep it**, run the install script:
+**To keep it**, run the setup script:
 
 ```sh
-~/Github/unfold/install
+~/unfold/setup
 ```
 
-It starts unfold with Hyprland, gives it any keys you aren't using, and offers the extra packages and matching looks. It asks before each one, and `install undo` takes it all out again. Packages are only installed for you on Arch and anything based on it. To do it all by hand instead, follow [the setup guide](guide/setup.md).
+It asks before each thing it does:
+
+- Installs any extra packages you want. This part's only for Arch and anything based on it
+- Starts unfold with Hyprland, and gives it any keys you aren't already using
+- Matches kitty, fish, fastfetch, Thunar and Spotify, if you have them
+
+To take it all out again, run `~/unfold/setup undo`. To update, run `git -C ~/unfold pull`, then log out and back in. If you'd rather do it by hand, follow [the setup guide](guide/setup.md).
 
 Then type `!wallpaper` in the launcher to pick one of the four it comes with. They all have a moving version, and you can add your own to the `Wallpaper` folder.
 

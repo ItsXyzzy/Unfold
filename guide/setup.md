@@ -2,7 +2,7 @@
 
 [Back to the front page](../README.md)
 
-- [The install script](#the-install-script)
+- [The setup script](#the-setup-script)
 - [Start it with Hyprland](#start-it-with-hyprland)
 - [Keys](#keys)
 - [Optional packages](#optional-packages)
@@ -11,12 +11,12 @@
 - [Using it beside another shell](#using-it-beside-another-shell)
 - [What goes online](#what-goes-online)
 
-## The install script
+## The setup script
 
-This does most of what's on this page, asking before each thing:
+This does most of what's on this page, asking before each thing. Everything here assumes unfold's in `~/unfold`, so change that if yours is somewhere else.
 
 ```sh
-~/Github/unfold/install
+~/unfold/setup
 ```
 
 - It adds one line to your Hyprland config, for a file of its own called `unfold.lua`, or `unfold.conf` in an older setup. The older one gets it starting and the keys, but not the [extras](#hyprland-extras).
@@ -25,7 +25,7 @@ This does most of what's on this page, asking before each thing:
 - If you already start unfold yourself, it leaves your Hyprland config alone.
 - It copies anything it changes first, with `.before-unfold` on the end.
 
-If you move the folder, run it again from the new place. Your settings start over when you do, because Quickshell keeps them by path. `install undo` puts it all back, apart from packages.
+If you move the folder, run it again from the new place. Your settings start over when you do, because Quickshell keeps them by path. `~/unfold/setup undo` puts it all back, apart from packages.
 
 On NixOS your config can't be changed from a script, so it'll tell you what's missing and you can add the rest from here.
 
@@ -37,14 +37,14 @@ In a Lua config:
 
 ```lua
 hl.on("hyprland.start", function()
-    hl.exec_cmd("qs -p ~/Github/unfold")
+    hl.exec_cmd("qs -p ~/unfold")
 end)
 ```
 
 In an older one:
 
 ```ini
-exec-once = qs -p ~/Github/unfold
+exec-once = qs -p ~/unfold
 ```
 
 ## Keys
@@ -52,22 +52,22 @@ exec-once = qs -p ~/Github/unfold
 To open the launcher by tapping Super, take any other launcher off that key, then add this. In a Lua config:
 
 ```lua
-hl.bind("SUPER + code:133", hl.dsp.exec_cmd("qs -p ~/Github/unfold ipc call launcher toggle"), { release = true })
+hl.bind("SUPER + code:133", hl.dsp.exec_cmd("qs -p ~/unfold ipc call launcher toggle"), { release = true })
 ```
 
 In an older one:
 
 ```ini
-bindr = SUPER, SUPER_L, exec, qs -p ~/Github/unfold ipc call launcher toggle
+bindr = SUPER, SUPER_L, exec, qs -p ~/unfold ipc call launcher toggle
 ```
 
 For the [overview](using.md#overview) on Super and Tab:
 
 ```lua
-hl.bind("SUPER + Tab", hl.dsp.exec_cmd("qs -p ~/Github/unfold ipc call overview toggle"))
+hl.bind("SUPER + Tab", hl.dsp.exec_cmd("qs -p ~/unfold ipc call overview toggle"))
 ```
 
-Anything else can have a key too. Each of these goes after `qs -p ~/Github/unfold ipc call`:
+Anything else can have a key too. Each of these goes after `qs -p ~/unfold ipc call`:
 
 | Command | What it does |
 |---|---|
@@ -160,10 +160,10 @@ Two things to try from a terminal:
 
 ```sh
 # Every animation at a fifth of the speed
-UNFOLD_SLOW=1 qs -p ~/Github/unfold
+UNFOLD_SLOW=1 qs -p ~/unfold
 
 # Another font: barlow, chivo, archivo, schibsted, saira or chakra
-UNFOLD_FONT=saira qs -p ~/Github/unfold
+UNFOLD_FONT=saira qs -p ~/unfold
 ```
 
 ## Using it beside another shell
@@ -171,7 +171,7 @@ UNFOLD_FONT=saira qs -p ~/Github/unfold
 Only one shell can receive notifications at a time. If another one's running, unfold waits for it to quit. To leave them to the other one:
 
 ```sh
-UNFOLD_NOTIFY=0 qs -p ~/Github/unfold
+UNFOLD_NOTIFY=0 qs -p ~/unfold
 ```
 
 The password prompt is the same. It needs Quickshell built with Polkit support, and nothing else doing that job, like `polkit-gnome` or `hyprpolkitagent`.

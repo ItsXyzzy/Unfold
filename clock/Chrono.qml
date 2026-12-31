@@ -315,7 +315,7 @@ Singleton {
         }
     }
 
-    // ---- From the keyboard: qs -p ~/Github/unfold ipc call clock open timer
+    // ---- From the keyboard: qs -p ~/unfold ipc call clock open timer
     signal asked(page: string)
     IpcHandler {
         target: "clock"

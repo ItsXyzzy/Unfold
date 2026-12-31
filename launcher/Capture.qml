@@ -53,7 +53,7 @@ Singleton {
         return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     }
 
-    // qs -p ~/Github/unfold ipc call capture picture
+    // qs -p ~/unfold ipc call capture picture
     IpcHandler {
         target: "capture"
         function picture(): void {

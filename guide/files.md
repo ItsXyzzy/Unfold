@@ -4,7 +4,7 @@
 
 A tile is a `Section`, and everything that opens from it is a `Block`, hinged on whichever edge it swings from.
 
-Everything's in folders, and each heading below is one of them. `shell.qml` stays outside, it's what Quickshell opens first, and so does `preview.qml`, a window to try the lock screen in. `install` and `rescue` are scripts, for setting it up and for when the lock screen breaks.
+Everything's in folders, and each heading below is one of them. `shell.qml` stays outside, it's what Quickshell opens first, and so does `preview.qml`, a window to try the lock screen in. `setup` and `rescue` are scripts, for setting it up and for when the lock screen breaks.
 
 A file can use anything in its own folder. For the rest it needs a line at the top, like `import qs.parts`. If you forget one, `python3 tests/checks.py` tells you which.
 
@@ -120,5 +120,5 @@ GitHub runs these on every pull request. `tests/starts` needs sway, so it's easi
 
 | File | What it checks |
 |---|---|
-| `tests/checks.py` | Settings get saved, icons and links exist, files import the folders they use, and the install, Thunar and Spotify scripts work and undo themselves. Run it with `python3 tests/checks.py` |
+| `tests/checks.py` | Settings get saved, icons and links exist, files import the folders they use, and the setup, Thunar and Spotify scripts work and undo themselves. Run it with `python3 tests/checks.py` |
 | `tests/starts` | Opens the bar in real Quickshell, on a screen nobody can see |

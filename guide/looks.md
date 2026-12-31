@@ -66,7 +66,7 @@ include ${HOME}/.local/state/unfold/kitty.conf
 **The whole look**, with tabs like the workspaces. It needs JetBrains Mono. The background goes with the bar's tiles, and white gets darker colours you can read. This replaces your `kitty.conf`, so keep a copy of yours first:
 
 ```sh
-cp -r ~/Github/unfold/extras/kitty/* ~/.config/kitty/
+cp -r ~/unfold/extras/kitty/* ~/.config/kitty/
 ```
 
 Restart kitty once, or it can't change how see-through it is.
@@ -79,7 +79,7 @@ Blocks for your folder, the git branch, anything that took over three seconds, a
 
 ```sh
 mkdir -p ~/.config/fish/functions
-cp ~/Github/unfold/extras/fish/fish_prompt.fish ~/.config/fish/functions/
+cp ~/unfold/extras/fish/fish_prompt.fish ~/.config/fish/functions/
 ```
 
 Delete that file to go back to the prompt you had.
@@ -90,7 +90,7 @@ The squares from the logo, with labels in the same colours:
 
 ```sh
 mkdir -p ~/.config/fastfetch
-ln -sf ~/Github/unfold/extras/fastfetch/config.jsonc ~/.config/fastfetch/
+ln -sf ~/unfold/extras/fastfetch/config.jsonc ~/.config/fastfetch/
 ```
 
 ## Discord
@@ -108,13 +108,13 @@ To change something, edit `extras/discord/unfold.theme.css` and restart unfold. 
 Splits the window into blocks, with square folders in your wallpaper's colours. Folders are solid, and files are outlines.
 
 ```sh
-~/Github/unfold/extras/thunar/setup
+~/unfold/extras/thunar/setup
 ```
 
 It adds one line to `~/.config/gtk-3.0/gtk.css`, puts Barlow in your fonts, switches your icons to `unfold`, and makes a small theme that adds the colours to the GTK theme you already use. That theme gets a new name each time the colours change, like `unfold-1884150153`, because that's how open windows know to update. Other GTK apps get the folders and square menus too. Anything it doesn't draw comes from Papirus. To take it off again:
 
 ```sh
-~/Github/unfold/extras/thunar/setup undo
+~/unfold/extras/thunar/setup undo
 ```
 
 ## Zen
@@ -128,13 +128,13 @@ Everything's a tile, and each song has the colour closest to its cover. What's p
 You need [Spicetify](https://spicetify.app) working first. Then:
 
 ```sh
-~/Github/unfold/extras/spotify/setup
+~/unfold/extras/spotify/setup
 ```
 
 It puts Barlow in your fonts, links the theme into Spicetify's `Themes` folder and switches to it, which restarts Spotify. To go back to the theme you had:
 
 ```sh
-~/Github/unfold/extras/spotify/setup undo
+~/unfold/extras/spotify/setup undo
 ```
 
 Spotify can't be see-through on Linux, so the frost is a blurred copy of your wallpaper, lined up with the real one. Other windows behind it won't show, and a live wallpaper stays still.

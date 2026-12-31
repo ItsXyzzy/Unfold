@@ -270,8 +270,8 @@ class Spotify(unittest.TestCase):
         self.assertEqual(done.stderr, "")
 
 
-class Install(unittest.TestCase):
-    """Runs the install script in a pretend home, with a pretend Hyprland, Quickshell and pacman."""
+class Setup(unittest.TestCase):
+    """Runs the setup script in a pretend home, with a pretend Hyprland, Quickshell and pacman."""
 
     BINDS = "bind\n\tmodmask: 64\n\tsubmap: \n\tkey: V\n\tkeycode: 0\n\tcatchall: false\n\tdescription: \n\tdispatcher: exec\n\targ: pavucontrol\n\n"
 
@@ -298,7 +298,7 @@ class Install(unittest.TestCase):
         file.chmod(0o755)
 
     def run_it(self, *words, answers="", fine=True):
-        done = subprocess.run([self.bin / "bash", ROOT / "install", *words], input=answers, capture_output=True, text=True,
+        done = subprocess.run([self.bin / "bash", ROOT / "setup", *words], input=answers, capture_output=True, text=True,
             env={"HOME": str(self.home), "PATH": str(self.bin), "WAYLAND_DISPLAY": "wayland-1"})
         self.assertEqual(done.stderr, "")
         if fine:
@@ -347,7 +347,7 @@ class Install(unittest.TestCase):
         self.assertIn(f"bindr = SUPER, SUPER_L, exec, qs -p '{ROOT}' ipc call launcher toggle\n", own)
 
     def test_leaves_it_alone_if_you_have_done_it_yourself(self):
-        (self.hypr / "hyprland.lua").write_text('hl.exec_cmd("env UNFOLD_NAME=Sam qs -p ~/Github/unfold")\n')
+        (self.hypr / "hyprland.lua").write_text('hl.exec_cmd("env UNFOLD_NAME=Sam qs -p ~/unfold")\n')
         self.assertIn("already starts with Hyprland", self.run_it(answers="n\n" + "y\n" * 9))
         self.assertFalse((self.hypr / "unfold.lua").exists())
 
@@ -359,6 +359,10 @@ class Install(unittest.TestCase):
         self.assertNotIn("old problem", said)
         self.assertEqual((self.hypr / "hyprland.lua").read_text(), "-- mine\n")
         self.assertFalse((self.hypr / "unfold.lua").exists())
+
+    def test_spots_other_shells(self):
+        self.fake("pgrep", 'case "$*" in *waybar) ;; *-a*) echo "123 qs -c noctalia-shell";; *) exit 1;; esac')
+        self.assertIn("got waybar, Noctalia running", self.run_it())
 
     def test_packages(self):
         self.run_it(answers="2, 8\n")
@@ -393,7 +397,7 @@ class Install(unittest.TestCase):
 
 class Files(unittest.TestCase):
     def test_scripts_make_sense(self):
-        for name in ("rescue", "install", "extras/thunar/dress", "extras/thunar/setup", "extras/spotify/dress", "extras/spotify/setup"):
+        for name in ("rescue", "setup", "extras/thunar/dress", "extras/thunar/setup", "extras/spotify/dress", "extras/spotify/setup"):
             with self.subTest(file=name):
                 self.assertTrue(os.access(ROOT / name, os.X_OK), "can't be run")
                 shell = "bash" if "bash" in read(name).split("\n")[0] else "sh"
