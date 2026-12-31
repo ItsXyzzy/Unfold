@@ -21,8 +21,8 @@ Singleton {
     property bool failed: false
     property real updated: 0
 
-    // { temp, feels, wind, kind }
-    property var now: ({ temp: 0, feels: 0, wind: 0, kind: "cloud" })
+    // { temp, feels, wind, kind, sky }. The sky is the picture, some of them have a night one.
+    property var now: ({ temp: 0, feels: 0, wind: 0, kind: "cloud", sky: "cloud" })
     // Seven of { name, kind, high, low, rain, wind, sunset, headline, detail, hours }
     property var days: []
 
@@ -189,12 +189,14 @@ Singleton {
         let at = 0;
         while (at + 1 < hours.length && hours[at + 1].time <= current.time)
             at++;
-        const sky = kindOf(current.weather_code);
+        const kind = kindOf(current.weather_code);
+        const dark = current.is_day ? undefined : ({ sun: "night", partly: "partlyNight", fog: "fogNight" })[kind];
         now = {
             temp: current.temperature_2m,
             feels: current.apparent_temperature,
             wind: current.wind_speed_10m,
-            kind: sky === "sun" && !current.is_day ? "night" : sky
+            kind: dark === "night" ? dark : kind,
+            sky: dark ?? kind
         };
 
         const next = story(hours.slice(at, at + 12), true);

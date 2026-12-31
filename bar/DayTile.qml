@@ -38,6 +38,8 @@ Block {
         Sky {
             width: 184
             height: 64
+            // The sun stays in view whether it's narrow or not
+            middle: root.width / 2
             kind: root.day.kind
             playing: root.section.open
         }

@@ -38,7 +38,7 @@ What everything's made of.
 | `Marks.qml`<br>`logos/` | Picks a black icon for each app, and the logos it picks from |
 | `Label.qml`<br>`Flip.qml` | Text, and text that folds over when it changes |
 | `Roller.qml` | Scrolling |
-| `Cover.qml`<br>`Sky.qml` | Album art, and the pixel sky |
+| `Cover.qml`<br>`Sky.qml` | Album art, and the weather as a moving pattern |
 
 ## clock
 

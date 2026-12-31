@@ -318,7 +318,7 @@ Item {
             column: 0; row: 6; across: 9; down: 4
             Sky {
                 anchors.fill: parent
-                kind: Weather.now.kind
+                kind: Weather.now.sky
                 playing: root.open
             }
             Rectangle {

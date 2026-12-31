@@ -14,6 +14,7 @@ Section {
     readonly property bool today: chosen === 0
 
     readonly property string kind: today ? Weather.now.kind : day?.kind ?? "cloud"
+    readonly property string picture: today ? Weather.now.sky : kind
     readonly property color hue: showing.hue
 
     // Mostly what's coming. Now and then, something else for a few seconds.
@@ -145,14 +146,14 @@ Section {
         }
         Connections {
             target: root
-            function onKindChanged(): void {
+            function onPictureChanged(): void {
                 under.kind = over.kind;
                 blind.height = 0;
-                over.kind = root.kind;
+                over.kind = root.picture;
                 roll.restart();
             }
         }
-        Component.onCompleted: over.kind = root.kind
+        Component.onCompleted: over.kind = root.picture
         NumberAnimation {
             id: roll
             target: blind
