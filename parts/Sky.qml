@@ -1,8 +1,8 @@
 import QtQuick
-import qs.core
 
 // The weather as a pattern: squares spreading out from the sun, bars drifting past, streaks falling.
 // Clear, night, some cloud, cloudy, fog, rain, snow or storm.
+// The colours are fixed, not the theme's. Some themes have a green yellow, and the sun isn't green.
 Item {
     id: root
 
@@ -186,7 +186,7 @@ Item {
         id: clear
         Rings {
             colors: ["#FFD23F", "#FFC234", "#FFB13A", "#FFA043", "#FF8F4A", "#FFA043", "#FFB13A", "#FFC234"]
-            core: Theme.white
+            core: "#FFFFFF"
         }
     }
 
@@ -217,7 +217,7 @@ Item {
                             y: Math.round(modelData[1] * root.height)
                             width: root.small ? 2 : modelData[2] > 0.7 ? 5 : 3
                             height: width
-                            color: Theme.white
+                            color: "#FFFFFF"
                         }
                     }
                     SequentialAnimation on opacity {
@@ -236,7 +236,7 @@ Item {
         Rings {
             id: behind
             colors: ["#58B4FF", "#6ABDFF", "#7CC6FF", "#6ABDFF"]
-            core: Theme.yellow
+            core: "#FFD23F"
             size: root.small ? 24 : 76
             time: 3400
 
@@ -364,7 +364,7 @@ Item {
                             // A quarter turn looks the same as none, so it can do any number of them
                             rotation: modelData[2] * 90 + flakes.t * (modelData[2] > 0.5 ? 270 : -270)
                             antialiasing: true
-                            color: flakes.index === 0 ? "#D6E3FF" : Theme.white
+                            color: flakes.index === 0 ? "#D6E3FF" : "#FFFFFF"
                         }
                     }
                 }
@@ -378,7 +378,7 @@ Item {
         Rectangle {
             id: storming
             property bool lit: false
-            color: lit ? Theme.yellow : "#2A1A5E"
+            color: lit ? "#FFD23F" : "#2A1A5E"
             Falling { seed: 3; least: 0.3; most: 0.8; time: 2700; colors: storming.lit ? ["#FFC234", "#FFB13A", "#FFDF70"] : ["#4A2F96", "#6A45C4", "#1D1040"] }
             Falling { seed: 23; least: 0.08; most: 0.25; time: 950; wide: root.small ? 2 : 4; colors: storming.lit ? ["#120C20"] : ["#B08CFF", "#DCCBFF", "#FFD23F"] }
             SequentialAnimation on lit {
