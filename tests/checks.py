@@ -21,10 +21,15 @@ def read(name):
     return (ROOT / name).read_text()
 
 
+def parts():
+    """Every file the bar's made of."""
+    return [file for file in ROOT.rglob("*.qml") if ".git" not in file.parts]
+
+
 class Settings(unittest.TestCase):
     """A new setting has to go in five places in Prefs.qml. Miss one and it just doesn't save."""
 
-    prefs = read("Prefs.qml")
+    prefs = read("core/Prefs.qml")
     rows = re.findall(r'\{ page: "\w+", key: "(\w+)", name: "[^"]+", options: \[(.*)\] \}', prefs)
 
     def test_every_row_is_wired_up(self):
@@ -50,9 +55,9 @@ class Icons(unittest.TestCase):
     """An icon that isn't in Icon.qml shows up as nothing at all."""
 
     def test_they_all_exist(self):
-        drawn = set(re.findall(r'^\s+"?([\w-]+)"?: \{ fill:', read("Icon.qml"), re.M))
+        drawn = set(re.findall(r'^\s+"?([\w-]+)"?: \{ fill:', read("parts/Icon.qml"), re.M))
         self.assertGreater(len(drawn), 30, "couldn't find the icons in Icon.qml")
-        for file in ROOT.glob("*.qml"):
+        for file in parts():
             text = file.read_text()
             used = re.findall(r'\bicon: "([\w-]+)"', text)
             for block in re.findall(r"\bIcon \{([^{}]*)", text):
@@ -62,13 +67,30 @@ class Icons(unittest.TestCase):
                     self.assertIn(name, drawn)
 
 
+class Folders(unittest.TestCase):
+    """A file only sees its own folder and what it imports. Forget one and it can go unnoticed until you open that part."""
+
+    def test_imports(self):
+        home = {file.stem: file.parent.name for file in parts() if file.parent != ROOT}
+        self.assertEqual(len(home) + 2, len(parts()), "two files have the same name, or there's a new one outside the folders")
+        for file in parts():
+            text = file.read_text()
+            code = re.sub(r'"(?:\\.|[^"\\\n])*"', '""', text)
+            code = re.sub(r"/\*.*?\*/", "", re.sub(r"//.*", "", code), flags=re.S)
+            # Theme.pink, Block { and property Block one
+            used = set(re.findall(r"(?<![\w.])([A-Z]\w*)(?=\.\w| \{| \w+(?::|$))", code, re.M))
+            needs = {home[name] for name in used if name in home} - {file.parent.name}
+            with self.subTest(file=str(file.relative_to(ROOT))):
+                self.assertEqual(set(re.findall(r"^import qs\.(\w+)$", text, re.M)), needs, "imports on the left, folders it uses on the right")
+
+
 class Themes(unittest.TestCase):
     """Borders.qml fills in names other files have to have, and sed doesn't mind when they don't."""
 
-    borders = read("Borders.qml")
+    borders = read("core/Borders.qml")
 
     def test_every_look_has_a_background(self):
-        looks = re.search(r'key: "tiles".*?options: (\[\[.*?\]\])', read("Prefs.qml")).group(1)
+        looks = re.search(r'key: "tiles".*?options: (\[\[.*?\]\])', read("core/Prefs.qml")).group(1)
         skins = re.search(r"var skins: \(\{(.*?)\}\)", self.borders, re.S).group(1)
         self.assertEqual(re.findall(r'\["(\w+)"', looks), re.findall(r"^\s+(\w+): \{", skins, re.M))
 

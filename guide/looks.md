@@ -139,4 +139,4 @@ It puts Barlow in your fonts, links the theme into Spicetify's `Themes` folder a
 
 Spotify can't be see-through on Linux, so the frost is a blurred copy of your wallpaper, lined up with the real one. Other windows behind it won't show, and a live wallpaper stays still.
 
-After Spotify updates, run `spicetify backup apply` like you would with any theme. If an update moves things around and the big tiles stop working, the colours and squares carry on without them. The script only reads the two files unfold leaves next to Spotify's own, and never goes online.
+After Spotify updates, run `spicetify backup apply` like you would with any theme. If an update moves things around and the big tiles stop working, the colours and squares carry on without them. The script only reads the two files unfold leaves next to Spotify's own, and the covers Spotify has already loaded, to pick colours from them.

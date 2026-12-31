@@ -76,7 +76,7 @@ About the files:
 - unfold comes with four, and a moving version of each: Dusk, Morning, Night and Autumn
 - Put your own in the `Wallpaper` folder. Git ignores those, so they stay on your computer
 - The desktop and the lock screen always show the same one
-- To use a different folder, set `wallpapers` in `Theme.qml`
+- To use a different folder, set `wallpapers` in `core/Theme.qml`
 - Videos work too: mp4, webm, mkv, mov and gif. They never make a sound
 - A video plays all the time when you're plugged in. On battery, it only plays while there are no windows on the workspace. It holds still behind anything fullscreen, on the lock screen, and in power saver mode
 
@@ -162,7 +162,7 @@ unfold adds seven presets to it: Flat, Bass, Warm, Voices, Bright, Punch and Sma
 - **Bin it** asks again first, and puts the note in your trash
 - Scroll, or click the number in the corner, for the rest. It shows your newest 80
 
-Each note's a Markdown file in `Documents/Notes`, so Obsidian or any editor can open them too. If something else changes a note while you're writing in it, yours is saved next to it. Really long ones open in your text editor. To keep them somewhere else, change `notes` in `Theme.qml`.
+Each note's a Markdown file in `Documents/Notes`, so Obsidian or any editor can open them too. If something else changes a note while you're writing in it, yours is saved next to it. Really long ones open in your text editor. To keep them somewhere else, change `notes` in `core/Theme.qml`.
 
 ## Volume
 
@@ -229,4 +229,4 @@ Each note's a Markdown file in `Documents/Notes`, so Obsidian or any editor can 
 - Weather is mostly what's coming next, with a quick look at something else now and then
 - Performance does the same with temperature and memory
 - Music goes round the title, the words being sung, and the bars. The bars fill in when nobody's singing
-- They hold still in power saver mode. Set `ticker` to `false` in `Theme.qml` to stop them for good
+- They hold still in power saver mode. Set `ticker` to `false` in `core/Theme.qml` to stop them for good

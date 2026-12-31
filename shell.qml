@@ -3,6 +3,11 @@
 
 import Quickshell
 import QtQuick
+import qs.bar
+import qs.core
+import qs.launcher
+import qs.lock
+import qs.overview
 
 ShellRoot {
     Component.onCompleted: {

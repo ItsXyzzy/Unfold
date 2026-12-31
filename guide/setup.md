@@ -120,7 +120,7 @@ hl.layer_rule({
 
 ## Settings in Theme.qml
 
-Most things are in `!settings`. These few are in `Theme.qml`:
+Most things are in `!settings`. These few are in `core/Theme.qml`:
 
 | Name | What it does |
 |---|---|
