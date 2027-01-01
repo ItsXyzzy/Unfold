@@ -321,10 +321,11 @@ class Setup(unittest.TestCase):
         self.assertEqual((self.hypr / "hyprland.lua").read_text(), 'require("mine")\n-- unfold, the bar\nrequire("unfold")\n')
         self.assertEqual((self.hypr / "hyprland.lua.before-unfold").read_text(), 'require("mine")')
         own = (self.hypr / "unfold.lua").read_text()
-        self.assertIn(f"qs -p '{ROOT}'\")", own)
+        self.assertIn(f"XDG_CURRENT_DESKTOP; qs -p '{ROOT}'\")", own)
         self.assertIn('hl.bind("SUPER + Tab"', own)
         self.assertIn("Super + V is already doing something", said)
-        self.assertNotIn("launcher clipboard", own)
+        self.assertIn('hl.bind("SUPER + SHIFT + V"', own)
+        self.assertNotIn('hl.bind("SUPER + V"', own)
         self.assertTrue((self.home / "open").exists(), "it wasn't opened")
 
         # Again, nothing should be there twice
@@ -343,7 +344,7 @@ class Setup(unittest.TestCase):
         self.run_it(answers="n\n" + "y\n" * 9)
         self.assertEqual((self.hypr / "hyprland.conf").read_text(), f"# mine\n# unfold, the bar\nsource = {self.hypr}/unfold.conf\n")
         own = (self.hypr / "unfold.conf").read_text()
-        self.assertIn(f"exec-once = qs -p '{ROOT}'\n", own)
+        self.assertRegex(own, f"(?m)^exec-once = dbus.*; qs -p '{ROOT}'$")
         self.assertIn(f"bindr = SUPER, SUPER_L, exec, qs -p '{ROOT}' ipc call launcher toggle\n", own)
 
     def test_leaves_it_alone_if_you_have_done_it_yourself(self):
@@ -359,6 +360,15 @@ class Setup(unittest.TestCase):
         self.assertNotIn("old problem", said)
         self.assertEqual((self.hypr / "hyprland.lua").read_text(), "-- mine\n")
         self.assertFalse((self.hypr / "unfold.lua").exists())
+
+    def test_says_when_every_key_is_taken(self):
+        (self.hypr / "hyprland.lua").write_text("-- mine\n")
+        block = self.BINDS.replace("modmask: 64", "modmask: 65")
+        self.fake("hyprctl", f"case \"$1\" in binds) printf '{self.BINDS}{block}';; esac")
+        self.assertIn("no key for what you've copied", self.run_it(answers="n\n" + "y\n" * 9))
+        own = (self.hypr / "unfold.lua").read_text()
+        self.assertNotIn("launcher clipboard", own)
+        self.assertIn("overview toggle", own)
 
     def test_spots_other_shells(self):
         self.fake("pgrep", 'case "$*" in *waybar) ;; *-a*) echo "123 qs -c noctalia-shell";; *) exit 1;; esac')

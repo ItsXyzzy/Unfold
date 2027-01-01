@@ -11,6 +11,8 @@ config=${XDG_CONFIG_HOME:-$HOME/.config}
 state=${XDG_STATE_HOME:-$HOME/.local/state}/quickshell
 hypr=$config/hypr
 mark="Written by unfold's setup script"
+# Tells everything that starts later which screen it's on. Hyprland doesn't by itself.
+wake="dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
 
 if [ -t 1 ]; then
     bold=$'\e[1m' dim=$'\e[2m' plain=$'\e[0m'
@@ -179,17 +181,23 @@ else
 fi
 
 title "Hyprland"
-# Keys you could already be using for something: modifiers, key, its number, Lua, older config, what it opens
+# What gets a key: modifiers, key, its number, Lua, older config, what it opens.
+# The ones after the first are for when it's already doing something.
 keys=(
     "64|Super_L|133|SUPER + code:133|bindr = SUPER, SUPER_L|launcher toggle|Tap Super|the launcher"
+    "64|Space|65|SUPER + Space|bind = SUPER, Space|launcher toggle|Super + Space|the launcher"
     "64|Tab|23|SUPER + Tab|bind = SUPER, Tab|overview toggle|Super + Tab|the overview"
+    "65|Tab|23|SUPER + SHIFT + Tab|bind = SUPER SHIFT, Tab|overview toggle|Super + Shift + Tab|the overview"
     "64|V|55|SUPER + V|bind = SUPER, V|launcher clipboard|Super + V|what you've copied"
+    "65|V|55|SUPER + SHIFT + V|bind = SUPER SHIFT, V|launcher clipboard|Super + Shift + V|what you've copied"
     "64|L|46|SUPER + L|bind = SUPER, L|lock lock|Super + L|the lock screen"
+    "65|L|46|SUPER + SHIFT + L|bind = SUPER SHIFT, L|lock lock|Super + Shift + L|the lock screen"
     "0|Print|107|Print|bind = , Print|capture picture|Print|a screenshot"
+    "65|S|39|SUPER + SHIFT + S|bind = SUPER SHIFT, S|capture picture|Super + Shift + S|a screenshot"
 )
+# Whether this script added it last time
+ours() { grep -qsF -e "hl.bind(\"$1\", " -e "$2, exec, " "$own"; }
 taken() {
-    # Ones this script added last time don't count
-    grep -qF "ipc call $4" "$own" 2>/dev/null && return 1
     hyprctl binds 2>/dev/null | awk -v mod="$1" -v key="${2,,}" -v code="$3" '
         /^bind/ { m = s = k = "" }
         $1 == "modmask:" { m = $2 }
@@ -199,12 +207,14 @@ taken() {
         END { exit !found }'
 }
 write() {
-    local run="qs -p '$here'" hash="#" entry
+    local run="qs -p '$here'" hash="#" entry start
     [ $lua ] && hash="--"
+    # Without the first part, anything that needs the desktop portal can sit there waiting for minutes
+    start="$wake; $run"
     echo "$hash $mark. Running it again replaces this file, so put your own changes somewhere else."
     echo
     if [ $lua ]; then
-        printf 'hl.on("hyprland.start", function()\n    hl.exec_cmd("%s")\nend)\n\n' "$run"
+        printf 'hl.on("hyprland.start", function()\n    hl.exec_cmd("%s")\nend)\n\n' "$start"
         echo "-- Lets the rescue script take over if the lock screen ever crashes"
         printf 'hl.config({ misc = { allow_session_lock_restore = true } })\n\n'
         cat <<'END'
@@ -237,7 +247,7 @@ if ok then
 end
 END
     else
-        printf 'exec-once = %s\n\n' "$run"
+        printf 'exec-once = %s\n\n' "$start"
         echo "# Lets the rescue script take over if the lock screen ever crashes"
         printf 'misc {\n    allow_session_lock_restore = true\n}\n'
     fi
@@ -265,23 +275,33 @@ elif [ ! -w "$main" ] || [ ! -w "$hypr" ]; then
 elif ask "Start it with Hyprland?"; then
     chosen=() borders=
     if hyprctl binds >/dev/null 2>&1; then
-        free=()
-        busy=
-        for entry in "${keys[@]}"; do
-            IFS='|' read -r mod key code _ _ call name does <<< "$entry"
-            if taken "$mod" "$key" "$code" "$call"; then
-                say "$name is already doing something, so I'll leave it."
+        free=() busy=
+        # Whichever it had last time, or the first one that's free
+        for call in "launcher toggle" "overview toggle" "launcher clipboard" "lock lock" "capture picture"; do
+            pick= used=
+            for entry in "${keys[@]}"; do
+                IFS='|' read -r _ _ _ combo old opens _ _ <<< "$entry"
+                [ "$opens" = "$call" ] && ours "$combo" "$old" && pick=$entry
+            done
+            for entry in "${keys[@]}"; do
+                IFS='|' read -r mod key code _ _ opens name does <<< "$entry"
+                [ "$opens" = "$call" ] && [ -z "$pick" ] || continue
+                what=$does
+                if taken "$mod" "$key" "$code"; then used+="${used:+ and }$name"; else pick=$entry; fi
+            done
+            [ "$pick" ] && free+=("$pick")
+            if [ "$used" ]; then
                 busy=1
-            else
-                free+=("$entry")
+                [ "$pick" ] && say "$used is already doing something, so I've picked another." ||
+                    say "$used are both already doing something, so there's no key for $what."
             fi
         done
-        [ $busy ] && say "To use one of those for unfold instead, see Keys in guide/setup.md."
+        [ $busy ] && say "To choose your own, see Keys in guide/setup.md."
         if [ ${#free[@]} -gt 0 ]; then
-            say "" "These keys are free:"
+            say "" "It can use these keys:"
             for entry in "${free[@]}"; do
                 IFS='|' read -r _ _ _ _ _ _ name does <<< "$entry"
-                printf '      %-14s %s\n' "$name" "$does"
+                printf '      %-20s %s\n' "$name" "$does"
             done
             ask "Use them?" && chosen=("${free[@]}")
         fi
@@ -289,8 +309,8 @@ elif ask "Start it with Hyprland?"; then
         say "Hyprland isn't running here, so I can't tell which keys are free." "I'll leave them. Run this again from inside it to add some."
         # Keeps any from last time
         for entry in "${keys[@]}"; do
-            IFS='|' read -r _ _ _ _ _ call _ _ <<< "$entry"
-            grep -qsF "ipc call $call" "$own" && chosen+=("$entry")
+            IFS='|' read -r _ _ _ combo old _ _ _ <<< "$entry"
+            ours "$combo" "$old" && chosen+=("$entry")
         done
     fi
     [ $lua ] && ask "Give the window you're using its workspace's colour?" && borders=1
@@ -374,6 +394,7 @@ if running; then
 elif [ -z "$WAYLAND_DISPLAY" ]; then
     say "Log in to Hyprland to see it."
 elif ask "Open it now?"; then
+    have dbus-update-activation-environment && $wake >/dev/null 2>&1
     if ! qs -d -p "$here" >/dev/null 2>&1; then
         say "It wouldn't start. This says why:"
         code "qs -p '$here'"
