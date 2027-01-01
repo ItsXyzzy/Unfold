@@ -6,7 +6,7 @@ Hover a tile to open it. These are the things you might not find by yourself.
 
 | On the bar | In the launcher | Everywhere else |
 |---|---|---|
-| [Workspaces](#workspaces)<br>[Overview](#overview)<br>[Weather](#weather)<br>[Clock](#clock)<br>[Performance](#performance)<br>[Music](#music)<br>[Notes](#notes)<br>[Volume](#volume)<br>[Wi-Fi](#wi-fi)<br>[Bluetooth](#bluetooth)<br>[Notifications](#notifications)<br>[Battery](#battery)<br>[Power](#power) | [Launcher](#launcher)<br>[Settings](#settings)<br>[Clipboard](#clipboard)<br>[Screenshots and recording](#screenshots-and-recording)<br>[Wallpaper](#wallpaper) | [Volume and brightness keys](#volume-and-brightness-keys)<br>[Password prompt](#password-prompt)<br>[Lock screen](lock-screen.md) |
+| [Workspaces](#workspaces)<br>[Overview](#overview)<br>[Weather](#weather)<br>[Clock](#clock)<br>[Performance](#performance)<br>[Music](#music)<br>[Notes](#notes)<br>[Volume](#volume)<br>[Wi-Fi](#wi-fi)<br>[Bluetooth](#bluetooth)<br>[Notifications](#notifications)<br>[Battery](#battery)<br>[Power](#power) | [Launcher](#launcher)<br>[Welcome](#welcome)<br>[Settings](#settings)<br>[Clipboard](#clipboard)<br>[Screenshots and recording](#screenshots-and-recording)<br>[Wallpaper](#wallpaper) | [Volume and brightness keys](#volume-and-brightness-keys)<br>[Password prompt](#password-prompt)<br>[Lock screen](lock-screen.md) |
 
 ## Launcher
 
@@ -17,6 +17,12 @@ Hover a tile to open it. These are the things you might not find by yourself.
 - The ones you can't take back need Enter twice
 - Start with `>` to run a shell command, like `> firefox`
 - Your most opened apps get the biggest tiles. Scroll or keep pressing down for the rest
+
+## Welcome
+
+The first time unfold opens, it labels the tiles and tells you which keys open what. Hover something and it folds away until you're done, and **Got it** puts it away for good. Type `!welcome` in the launcher to see it again.
+
+It knows the keys the [setup script](setup.md#the-setup-script) gave you, but not ones you added by hand.
 
 ## Settings
 

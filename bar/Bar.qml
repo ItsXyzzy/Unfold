@@ -69,6 +69,13 @@ PanelWindow {
         Reach { section: menu }
         Reach { section: weather }
         Reach { section: vitals }
+        // Only the choices. Clicks go through the labels to whatever's behind.
+        Region {
+            x: welcome.choicesX
+            y: welcome.y + (Prefs.low ? Theme.tile - welcome.choicesY - height : welcome.choicesY)
+            width: welcome.open ? welcome.across : 0
+            height: welcome.choicesTall
+        }
         Region {
             x: recorder.x
             y: recorder.y
@@ -86,7 +93,7 @@ PanelWindow {
     // Tucked away, it comes back when the mouse touches the edge of the screen. It also looks in
     // when you change workspace, or something pops up from the bell.
     property bool out: true
-    readonly property bool needed: edge.hovered || hover.over !== "" || hover.open !== "" || Chrono.done || bell.popHeight > 0 || glance.running
+    readonly property bool needed: edge.hovered || hover.over !== "" || hover.open !== "" || Chrono.done || bell.popHeight > 0 || glance.running || welcome.mine
     onNeededChanged: {
         if (needed) {
             tucking.stop();
@@ -322,6 +329,20 @@ PanelWindow {
         id: power
         gate: hover
         x: root.width - 48
+        y: root.line
+    }
+
+    Welcome {
+        id: welcome
+        bar: hover
+        screen: root.screen?.name ?? ""
+        first: root.screen === Quickshell.screens[0]
+        room: root.width
+        workspacesAt: workspaces.x
+        clockAt: clock.x
+        bellAt: bell.x
+        powerAt: power.x
+        crowded: bell.popHeight > 0
         y: root.line
     }
 }

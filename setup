@@ -9,6 +9,7 @@
 here=$(dirname "$(readlink -f "$0")")
 config=${XDG_CONFIG_HOME:-$HOME/.config}
 state=${XDG_STATE_HOME:-$HOME/.local/state}/quickshell
+told=${XDG_STATE_HOME:-$HOME/.local/state}/unfold/keys
 hypr=$config/hypr
 mark="Written by unfold's setup script"
 # Tells everything that starts later which screen it's on. Hyprland doesn't by itself.
@@ -66,6 +67,7 @@ putback() {
     [ -e "$1.before-unfold" ] && mv "$1.before-unfold" "$1"
 }
 unhook() {
+    rm -f "$told"
     local file ending l n found=1
     # The line first. The other way round, Hyprland would be looking for a file that's gone.
     for file in "$hypr/hyprland.lua" "$hypr/hyprland.conf"; do
@@ -318,6 +320,9 @@ elif ask "Start it with Hyprland?"; then
     before=$(hyprctl configerrors 2>/dev/null)
     new=$(write)
     printf '%s\n' "$new" > "$own"
+    # For the welcome, so it says the right ones
+    mkdir -p "${told%/*}"
+    for entry in "${chosen[@]}"; do cut -d'|' -f6,7 <<< "$entry"; done > "$told"
     if ! grep -qxF "$line" "$main"; then
         keep "$main"
         # In case the last line doesn't end properly

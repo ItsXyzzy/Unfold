@@ -18,6 +18,7 @@ The basics, which everything else asks.
 | `Prefs.qml` | What you've chosen in the settings |
 | `Looks.qml` | Looks you've saved, and the codes for sharing them |
 | `Hues.qml` | Picks colours from the wallpaper |
+| `Hello.qml` | Whether the welcome's up, and the keys it tells you |
 | `Borders.qml` | Tells Hyprland the colours for window borders, and gives kitty, Discord, Thunar, Zen and Spotify their colours and backgrounds |
 
 ## parts
@@ -82,6 +83,7 @@ The bar and the rest of its tiles.
 | Files | What they do |
 |---|---|
 | `Bar.qml` | The window |
+| `Welcome.qml` | What you see the first time it opens |
 | `Workspaces.qml`<br>`Workspace.qml` | The row of them, and one on its own |
 | `MediaTile.qml`<br>`Curve.qml`<br>`Verses.qml` | What's playing, and the blocks that draw the equalizer and the lyrics |
 | `NotesTile.qml`<br>`NoteTile.qml` | Your notes, and one note on the wall |

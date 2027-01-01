@@ -328,6 +328,9 @@ class Setup(unittest.TestCase):
         self.assertNotIn('hl.bind("SUPER + V"', own)
         self.assertTrue((self.home / "open").exists(), "it wasn't opened")
 
+        # What the welcome tells you
+        self.assertIn("launcher clipboard|Super + Shift + V\n", (self.home / ".local/state/unfold/keys").read_text())
+
         # Again, nothing should be there twice
         self.run_it(answers="n\n" + "y\n" * 9)
         self.assertEqual((self.hypr / "hyprland.lua").read_text().count("unfold"), 2)
