@@ -20,7 +20,7 @@ This does most of what's on this page, asking before each thing. Everything here
 ```
 
 - It adds one line to your Hyprland config, for a file of its own called `unfold.lua`, or `unfold.conf` in an older setup. The older one gets it starting and the keys, but not the [extras](#hyprland-extras).
-- It only takes keys you aren't using, and tells you which ones it left.
+- It only takes keys you aren't using. If one's taken, it picks another and tells you.
 - If Hyprland doesn't like what it added, it takes it straight back out.
 - If you already start unfold yourself, it leaves your Hyprland config alone.
 - It copies anything it changes first, with `.before-unfold` on the end.
@@ -37,15 +37,17 @@ In a Lua config:
 
 ```lua
 hl.on("hyprland.start", function()
-    hl.exec_cmd("qs -p ~/unfold")
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP; qs -p ~/unfold")
 end)
 ```
 
 In an older one:
 
 ```ini
-exec-once = qs -p ~/unfold
+exec-once = dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP; qs -p ~/unfold
 ```
+
+The first part tells everything that starts later which screen it's on. Without it, unfold and other apps can take minutes to open on a fresh Hyprland.
 
 ## Keys
 

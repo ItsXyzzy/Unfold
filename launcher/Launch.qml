@@ -98,6 +98,7 @@ Singleton {
         ["Wallpaper", "picture", "violet", "background picture colours colors", "wallpapers"],
         ["Settings", "sliders", "blue", "bar preferences options tiles look", "settings"],
         ["Saved looks", "clips", "green", "themes codes share", "looks"],
+        ["Welcome", "flag", "green", "hello help keys tour start", () => Hello.show()],
         ["Notes", "pencil", "yellow", "write jot remember note", () => jotting.restart()],
         ["Timer", "timer", "pink", "clock countdown alarm", () => later("timer")],
         ["Focus", "focus", "violet", "clock pomodoro study", () => later("focus")],
